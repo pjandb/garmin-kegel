@@ -16,6 +16,9 @@ class MainMenuView extends WatchUi.Menu2 {
             WatchUi.loadResource(Rez.Strings.MenuHistory), null, :history, null
         ));
         addItem(new WatchUi.MenuItem(
+            WatchUi.loadResource(Rez.Strings.MenuReminders), null, :reminders, null
+        ));
+        addItem(new WatchUi.MenuItem(
             WatchUi.loadResource(Rez.Strings.MenuAbout), null, :about, null
         ));
     }

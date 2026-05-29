@@ -1,0 +1,58 @@
+using Toybox.Application;
+using Toybox.Lang;
+
+//
+// Persistent list of workout reminders, backed by Application.Storage.
+//
+// Each reminder: { "h" => Number 0..23, "m" => Number 0..59, "on" => Boolean }
+// Order kept stable (insertion order); UI may sort for display.
+//
+module RemindersStore {
+
+    const KEY = "reminders";
+
+    function all() {
+        var v = Application.Storage.getValue(KEY);
+        if (v == null) {
+            return [];
+        }
+        return v;
+    }
+
+    function save(list) {
+        Application.Storage.setValue(KEY, list);
+    }
+
+    function add(hour, minute) {
+        var list = all();
+        list.add({ "h" => hour, "m" => minute, "on" => true });
+        save(list);
+    }
+
+    function update(index, hour, minute, enabled) {
+        var list = all();
+        if (index < 0 || index >= list.size()) {
+            return;
+        }
+        list[index] = { "h" => hour, "m" => minute, "on" => enabled };
+        save(list);
+    }
+
+    function remove(index) {
+        var list = all();
+        if (index < 0 || index >= list.size()) {
+            return;
+        }
+        var updated = [];
+        for (var i = 0; i < list.size(); i++) {
+            if (i != index) {
+                updated.add(list[i]);
+            }
+        }
+        save(updated);
+    }
+
+    function formatTime(hour, minute) {
+        return hour.format("%02d") + ":" + minute.format("%02d");
+    }
+}
