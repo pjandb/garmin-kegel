@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<strings>
+    <string id="AppName">Kegel</string>
+
+    <!-- Main menu -->
+    <string id="MenuStart">Start workout</string>
+    <string id="MenuHistory">History</string>
+    <string id="MenuAbout">About</string>
+
+    <!-- Presets -->
+    <string id="PresetBeginner">Beginner</string>
+    <string id="PresetIntermediate">Intermediate</string>
+    <string id="PresetAdvanced">Advanced</string>
+
+    <!-- Workout phases -->
+    <string id="PhaseSqueeze">SQUEEZE</string>
+    <string id="PhaseRelax">RELAX</string>
+    <string id="PhaseRest">REST</string>
+    <string id="PhaseReady">READY</string>
+
+    <!-- Completion -->
+    <string id="WorkoutComplete">Done!</string>
+    <string id="WorkoutAbandoned">Stopped</string>
+
+    <!-- History -->
+    <string id="HistoryEmpty">No sessions yet</string>
+</strings>
