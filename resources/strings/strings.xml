@@ -24,4 +24,16 @@
 
     <!-- History -->
     <string id="HistoryEmpty">No sessions yet</string>
+
+    <!-- Reminders -->
+    <string id="MenuReminders">Reminders</string>
+    <string id="ReminderAdd">+ Add reminder</string>
+    <string id="ReminderEmpty">No reminders set</string>
+    <string id="ReminderTime">Time</string>
+    <string id="ReminderEnabled">Enabled</string>
+    <string id="ReminderDelete">Delete</string>
+    <string id="ReminderHour">Hour</string>
+    <string id="ReminderMinute">Minute</string>
+    <string id="LabelOn">On</string>
+    <string id="LabelOff">Off</string>
 </strings>
