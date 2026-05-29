@@ -1,21 +1,22 @@
 using Toybox.WatchUi;
-using Toybox.Graphics;
 
-class MainMenuView extends WatchUi.View {
+//
+// Top-level menu: Start workout / History / About.
+// Built on Menu2 so it adapts automatically to the device's native
+// menu styling (touch + buttons on FR570).
+//
+class MainMenuView extends WatchUi.Menu2 {
 
     function initialize() {
-        View.initialize();
-    }
-
-    function onUpdate(dc) {
-        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
-        dc.clear();
-        dc.drawText(
-            dc.getWidth() / 2,
-            dc.getHeight() / 2,
-            Graphics.FONT_MEDIUM,
-            "Kegel",
-            Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER
-        );
+        Menu2.initialize({ :title => WatchUi.loadResource(Rez.Strings.AppName) });
+        addItem(new WatchUi.MenuItem(
+            WatchUi.loadResource(Rez.Strings.MenuStart), null, :start, null
+        ));
+        addItem(new WatchUi.MenuItem(
+            WatchUi.loadResource(Rez.Strings.MenuHistory), null, :history, null
+        ));
+        addItem(new WatchUi.MenuItem(
+            WatchUi.loadResource(Rez.Strings.MenuAbout), null, :about, null
+        ));
     }
 }

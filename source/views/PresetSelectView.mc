@@ -1,14 +1,28 @@
 using Toybox.WatchUi;
-using Toybox.Graphics;
 
-class PresetSelectView extends WatchUi.View {
+//
+// Preset picker: Beginner / Intermediate / Advanced.
+// Each item carries the PresetDef as its custom id so the delegate can
+// hand it straight to the WorkoutView constructor.
+//
+class PresetSelectView extends WatchUi.Menu2 {
 
     function initialize() {
-        View.initialize();
+        Menu2.initialize({ :title => WatchUi.loadResource(Rez.Strings.MenuStart) });
+        var presets = Preset.all();
+        for (var i = 0; i < presets.size(); i++) {
+            var def = presets[i];
+            addItem(new WatchUi.MenuItem(
+                WatchUi.loadResource(def.nameId),
+                formatDuration(def.totalDuration()),
+                def,
+                null
+            ));
+        }
     }
 
-    function onUpdate(dc) {
-        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
-        dc.clear();
+    hidden function formatDuration(seconds) {
+        var minutes = (seconds + 30) / 60; // round to nearest minute
+        return minutes.toString() + " min";
     }
 }
