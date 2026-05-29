@@ -37,7 +37,7 @@ class WorkoutView extends WatchUi.View {
     }
 
     // Engine listener — fired on every state change (phase transition + tick).
-    function onEngineChange() {
+    function onEngineChange() as Void {
         if (engine.isFinished()) {
             persistIfNeeded();
             WatchUi.switchToView(
