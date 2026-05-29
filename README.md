@@ -81,7 +81,7 @@ Reload VS Code if it doesn't pick the changes up.
 
 1. Open this project folder in VS Code.
 2. Press `F5` (or run the command palette: **Monkey C: Run App**).
-3. When prompted, choose **fr570** as the target device.
+3. When prompted, choose **fr57042mm** or **fr57047mm** as the target device (matching the size of your watch).
 
 The Connect IQ Simulator launches and loads the app. Vibration is shown as on-screen events in the simulator's status panel.
 
