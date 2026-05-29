@@ -1,6 +1,7 @@
 using Toybox.WatchUi;
 using Toybox.Graphics;
 using Toybox.Lang;
+using Toybox.Time;
 
 //
 // Active workout view.
@@ -17,13 +18,17 @@ using Toybox.Lang;
 class WorkoutView extends WatchUi.View {
 
     var engine;
+    hidden var startedAt;
+    hidden var saved;
 
     function initialize(presetDef) {
         View.initialize();
         engine = new WorkoutEngine(presetDef, method(:onEngineChange));
+        saved = false;
     }
 
     function onShow() {
+        startedAt = Time.now().value();
         engine.start();
     }
 
@@ -34,6 +39,7 @@ class WorkoutView extends WatchUi.View {
     // Engine listener — fired on every state change (phase transition + tick).
     function onEngineChange() {
         if (engine.isFinished()) {
+            persistIfNeeded();
             WatchUi.switchToView(
                 new WorkoutCompleteView(),
                 new WorkoutCompleteDelegate(),
@@ -42,6 +48,16 @@ class WorkoutView extends WatchUi.View {
             return;
         }
         WatchUi.requestUpdate();
+    }
+
+    hidden function persistIfNeeded() {
+        if (saved) {
+            return;
+        }
+        saved = true;
+        var name = WatchUi.loadResource(engine.preset.nameId);
+        var elapsed = Time.now().value() - startedAt;
+        HistoryStore.record(name, elapsed);
     }
 
     function onUpdate(dc) {
