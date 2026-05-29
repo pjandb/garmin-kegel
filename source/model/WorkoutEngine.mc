@@ -82,7 +82,7 @@ class WorkoutEngine {
         return phaseIndex.toFloat() / total.toFloat();
     }
 
-    function onTick() {
+    function onTick() as Void {
         if (!running) {
             return;
         }
