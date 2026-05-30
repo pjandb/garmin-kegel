@@ -72,12 +72,12 @@ class TimePickerDelegate extends WatchUi.PickerDelegate {
 //
 class NumberFactory extends WatchUi.PickerFactory {
 
-    hidden var mStart as Number;
-    hidden var mStop as Number;
-    hidden var mStep as Number;
-    hidden var mFormat as String;
+    hidden var mStart as Lang.Number;
+    hidden var mStop as Lang.Number;
+    hidden var mStep as Lang.Number;
+    hidden var mFormat as Lang.String;
 
-    function initialize(start as Number, stop as Number, step as Number, fmt as String) {
+    function initialize(start as Lang.Number, stop as Lang.Number, step as Lang.Number, fmt as Lang.String) {
         PickerFactory.initialize();
         mStart = start;
         mStop = stop;
@@ -85,15 +85,15 @@ class NumberFactory extends WatchUi.PickerFactory {
         mFormat = fmt;
     }
 
-    function getSize() as Number {
+    function getSize() as Lang.Number {
         return ((mStop - mStart) / mStep) + 1;
     }
 
-    function getValue(index as Number) as Number {
+    function getValue(index as Lang.Number) as Lang.Number {
         return mStart + index * mStep;
     }
 
-    function getDrawable(index as Number, selected as Boolean) as WatchUi.Drawable {
+    function getDrawable(index as Lang.Number, selected as Lang.Boolean) as WatchUi.Drawable {
         var value = mStart + index * mStep;
         return new WatchUi.Text({
             :text => value.format(mFormat),
