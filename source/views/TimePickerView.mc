@@ -89,7 +89,8 @@ class NumberFactory extends WatchUi.PickerFactory {
         return ((mStop - mStart) / mStep) + 1;
     }
 
-    function getValue(index as Lang.Number) as Lang.Number {
+    // Parent signature returns Object?; we must not narrow it here.
+    function getValue(index as Lang.Number) as Lang.Object? {
         return mStart + index * mStep;
     }
 
