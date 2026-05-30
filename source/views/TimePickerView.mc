@@ -1,0 +1,105 @@
+using Toybox.WatchUi;
+using Toybox.Graphics;
+using Toybox.Lang;
+
+//
+// Two-column WatchUi.Picker for selecting a reminder's time.
+//
+// Hour column: 00..23
+// Minute column: 00, 05, 10, ..., 55 (5-minute steps)
+//
+// On accept, writes both values back to the reminder via RemindersStore
+// and pops back to the editor.
+//
+class TimePickerView extends WatchUi.Picker {
+
+    function initialize(defaultHour, defaultMinute) {
+        var title = new WatchUi.Text({
+            :text => WatchUi.loadResource(Rez.Strings.ReminderTime),
+            :color => Graphics.COLOR_WHITE,
+            :font => Graphics.FONT_TINY,
+            :locX => WatchUi.LAYOUT_HALIGN_CENTER,
+            :locY => WatchUi.LAYOUT_VALIGN_BOTTOM
+        });
+        var separator = new WatchUi.Text({
+            :text => ":",
+            :color => Graphics.COLOR_WHITE,
+            :font => Graphics.FONT_NUMBER_MEDIUM,
+            :locX => WatchUi.LAYOUT_HALIGN_CENTER,
+            :locY => WatchUi.LAYOUT_VALIGN_CENTER
+        });
+        var hourFactory = new NumberFactory(0, 23, 1, "%02d");
+        var minuteFactory = new NumberFactory(0, 55, 5, "%02d");
+
+        Picker.initialize({
+            :title => title,
+            :pattern => [ hourFactory, separator, minuteFactory ],
+            :defaults => [ defaultHour, defaultMinute / 5 ]
+        });
+    }
+}
+
+class TimePickerDelegate extends WatchUi.PickerDelegate {
+
+    var index;
+
+    function initialize(idx) {
+        PickerDelegate.initialize();
+        index = idx;
+    }
+
+    function onAccept(values) {
+        var hour = values[0];
+        var minute = values[1];
+        var list = RemindersStore.all();
+        if (index >= 0 && index < list.size()) {
+            var r = list[index];
+            RemindersStore.update(index, hour, minute, r["on"]);
+        }
+        WatchUi.popView(WatchUi.SLIDE_RIGHT);
+        return true;
+    }
+
+    function onCancel() {
+        WatchUi.popView(WatchUi.SLIDE_RIGHT);
+        return true;
+    }
+}
+
+//
+// Generic numeric PickerFactory: produces values from start to stop in
+// `step` increments and renders them with the given format string.
+//
+class NumberFactory extends WatchUi.PickerFactory {
+
+    hidden var mStart;
+    hidden var mStop;
+    hidden var mStep;
+    hidden var mFormat;
+
+    function initialize(start, stop, step, fmt) {
+        PickerFactory.initialize();
+        mStart = start;
+        mStop = stop;
+        mStep = step;
+        mFormat = fmt;
+    }
+
+    function getSize() {
+        return ((mStop - mStart) / mStep) + 1;
+    }
+
+    function getValue(index) {
+        return mStart + index * mStep;
+    }
+
+    function getDrawable(index, selected) {
+        return new WatchUi.Text({
+            :text => getValue(index).format(mFormat),
+            :color => Graphics.COLOR_WHITE,
+            :font => Graphics.FONT_NUMBER_MEDIUM,
+            :locX => WatchUi.LAYOUT_HALIGN_CENTER,
+            :locY => WatchUi.LAYOUT_VALIGN_CENTER
+        });
+    }
+}
