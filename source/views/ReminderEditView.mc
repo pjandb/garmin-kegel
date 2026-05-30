@@ -3,7 +3,7 @@ using Toybox.Lang;
 
 //
 // Editor for a single reminder. Three rows: Time, Enabled, Delete.
-// Time tap opens HourPickerView; toggle flips enabled in place; delete
+// Time tap opens TimePickerView; toggle flips enabled in place; delete
 // removes the reminder and pops back to RemindersView.
 //
 // The reminder is identified by its integer index in RemindersStore. The
