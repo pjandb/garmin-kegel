@@ -17,9 +17,9 @@ class TimePickerView extends WatchUi.Picker {
         var title = new WatchUi.Text({
             :text => WatchUi.loadResource(Rez.Strings.ReminderTime),
             :color => Graphics.COLOR_WHITE,
-            :font => Graphics.FONT_TINY,
+            :font => Graphics.FONT_SMALL,
             :locX => WatchUi.LAYOUT_HALIGN_CENTER,
-            :locY => WatchUi.LAYOUT_VALIGN_BOTTOM
+            :locY => WatchUi.LAYOUT_VALIGN_TOP
         });
         var separator = new WatchUi.Text({
             :text => ":",
@@ -95,11 +95,13 @@ class NumberFactory extends WatchUi.PickerFactory {
     }
 
     // Parent signature returns Drawable?; we must not narrow it here.
+    // The `selected` flag is the standard Connect IQ convention for
+    // highlighting the currently focused value in a Picker column.
     function getDrawable(index as Lang.Number, selected as Lang.Boolean) as WatchUi.Drawable? {
         var value = mStart + index * mStep;
         return new WatchUi.Text({
             :text => value.format(mFormat),
-            :color => Graphics.COLOR_WHITE,
+            :color => selected ? Graphics.COLOR_WHITE : Graphics.COLOR_DK_GRAY,
             :font => Graphics.FONT_NUMBER_MEDIUM,
             :locX => WatchUi.LAYOUT_HALIGN_CENTER,
             :locY => WatchUi.LAYOUT_VALIGN_CENTER
