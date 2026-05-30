@@ -94,7 +94,8 @@ class NumberFactory extends WatchUi.PickerFactory {
         return mStart + index * mStep;
     }
 
-    function getDrawable(index as Lang.Number, selected as Lang.Boolean) as WatchUi.Drawable {
+    // Parent signature returns Drawable?; we must not narrow it here.
+    function getDrawable(index as Lang.Number, selected as Lang.Boolean) as WatchUi.Drawable? {
         var value = mStart + index * mStep;
         return new WatchUi.Text({
             :text => value.format(mFormat),
