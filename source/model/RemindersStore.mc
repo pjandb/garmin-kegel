@@ -16,7 +16,23 @@ module RemindersStore {
         if (v == null) {
             return [];
         }
-        return v;
+        // Defensive: drop any entries whose h/m aren't Numbers. A previous
+        // bug stored a Drawable into the minute slot, which crashes any
+        // downstream .format() call. Cleaning up on read also self-heals
+        // existing corrupt data without requiring the user to reinstall.
+        var cleaned = [];
+        for (var i = 0; i < v.size(); i++) {
+            var r = v[i];
+            if (r != null
+                && r["h"] instanceof Lang.Number
+                && r["m"] instanceof Lang.Number) {
+                cleaned.add(r);
+            }
+        }
+        if (cleaned.size() != v.size()) {
+            Application.Storage.setValue(KEY, cleaned);
+        }
+        return cleaned;
     }
 
     function save(list) {
