@@ -23,9 +23,10 @@ class RemindersDelegate extends WatchUi.Menu2InputDelegate {
     }
 
     hidden function pushEditor(idx) {
+        var v = new ReminderEditView(idx);
         WatchUi.pushView(
-            new ReminderEditView(idx),
-            new ReminderEditDelegate(idx),
+            v,
+            new ReminderEditDelegate(idx, v),
             WatchUi.SLIDE_LEFT
         );
     }

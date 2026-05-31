@@ -17,7 +17,13 @@ class ReminderEditView extends WatchUi.Menu2 {
     function initialize(idx) {
         index = idx;
         Menu2.initialize({ :title => WatchUi.loadResource(Rez.Strings.MenuReminders) });
+        rebuild();
+    }
 
+    function rebuild() as Void {
+        while (deleteItem(0) != null) {
+            // keep deleting until empty
+        }
         var list = RemindersStore.all();
         if (index < 0 || index >= list.size()) {
             return;
@@ -40,15 +46,21 @@ class ReminderEditView extends WatchUi.Menu2 {
             null, :delete, null
         ));
     }
+
+    function onShow() {
+        rebuild();
+    }
 }
 
 class ReminderEditDelegate extends WatchUi.Menu2InputDelegate {
 
     var index;
+    var view;
 
-    function initialize(idx) {
+    function initialize(idx, ownerView) {
         Menu2InputDelegate.initialize();
         index = idx;
+        view = ownerView;
     }
 
     function onSelect(item) {
@@ -64,10 +76,8 @@ class ReminderEditDelegate extends WatchUi.Menu2InputDelegate {
             if (index >= 0 && index < list.size()) {
                 var r = list[index];
                 RemindersStore.update(index, r["h"], r["m"], !r["on"]);
-                // Pop and the user can re-open to see the updated label.
-                // (Live in-place label refresh requires Menu2.updateItem
-                // wiring — TODO when we revisit refresh behavior.)
-                WatchUi.popView(WatchUi.SLIDE_RIGHT);
+                view.rebuild();
+                WatchUi.requestUpdate();
             }
         } else if (id == :delete) {
             RemindersStore.remove(index);
