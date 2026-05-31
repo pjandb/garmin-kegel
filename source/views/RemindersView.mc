@@ -11,16 +11,6 @@ class RemindersView extends WatchUi.Menu2 {
 
     function initialize() {
         Menu2.initialize({ :title => WatchUi.loadResource(Rez.Strings.MenuReminders) });
-        rebuild();
-    }
-
-    // Re-pulls from storage and rebuilds the menu items. Called on init and
-    // whenever onShow is invoked so edits propagate back from sub-views.
-    function rebuild() as Void {
-        // Remove all existing items (Menu2 has no clear-all, so iterate)
-        while (getItem(0) != null) {
-            deleteItem(0);
-        }
 
         var list = RemindersStore.all();
         if (list.size() == 0) {
@@ -47,9 +37,7 @@ class RemindersView extends WatchUi.Menu2 {
             null, :add, null
         ));
     }
-
-    function onShow() {
-        Menu2.onShow();
-        rebuild();
-    }
+    // TODO: refresh after returning from the editor (changes are persisted
+    // but the list shows stale labels until the user navigates back to the
+    // main menu and re-enters Reminders).
 }
