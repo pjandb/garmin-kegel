@@ -49,8 +49,11 @@ class TimePickerDelegate extends WatchUi.PickerDelegate {
     }
 
     function onAccept(values) {
+        // Picker passes one value per pattern item, INCLUDING static
+        // Drawables. Our pattern is [hourFactory, separator, minuteFactory],
+        // so the minute lives at index 2, not 1.
         var hour = values[0];
-        var minute = values[1];
+        var minute = values[2];
         var list = RemindersStore.all();
         if (index >= 0 && index < list.size()) {
             var r = list[index];
