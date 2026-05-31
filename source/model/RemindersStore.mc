@@ -13,23 +13,26 @@ module RemindersStore {
 
     function all() {
         var v = Application.Storage.getValue(KEY);
-        if (v == null) {
+        if (!(v instanceof Lang.Array)) {
             return [];
         }
+        var arr = v as Lang.Array;
         // Defensive: drop any entries whose h/m aren't Numbers. A previous
         // bug stored a Drawable into the minute slot, which crashes any
         // downstream .format() call. Cleaning up on read also self-heals
         // existing corrupt data without requiring the user to reinstall.
         var cleaned = [];
-        for (var i = 0; i < v.size(); i++) {
-            var r = v[i];
-            if (r != null
-                && r["h"] instanceof Lang.Number
-                && r["m"] instanceof Lang.Number) {
-                cleaned.add(r);
+        for (var i = 0; i < arr.size(); i++) {
+            var entry = arr[i];
+            if (entry instanceof Lang.Dictionary) {
+                var r = entry as Lang.Dictionary;
+                if (r["h"] instanceof Lang.Number
+                    && r["m"] instanceof Lang.Number) {
+                    cleaned.add(r);
+                }
             }
         }
-        if (cleaned.size() != v.size()) {
+        if (cleaned.size() != arr.size()) {
             Application.Storage.setValue(KEY, cleaned);
         }
         return cleaned;
