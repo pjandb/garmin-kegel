@@ -54,14 +54,9 @@ class ReminderEditDelegate extends WatchUi.Menu2InputDelegate {
     function onSelect(item) {
         var id = item.getId();
         if (id == :time) {
-            var list = RemindersStore.all();
-            if (index < 0 || index >= list.size()) {
-                return;
-            }
-            var r = list[index];
             WatchUi.pushView(
-                new TimePickerView(r["h"], r["m"]),
-                new TimePickerDelegate(index),
+                new HourPickerView(),
+                new HourPickerDelegate(index),
                 WatchUi.SLIDE_LEFT
             );
         } else if (id == :toggle) {
