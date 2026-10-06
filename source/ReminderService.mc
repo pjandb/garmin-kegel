@@ -23,7 +23,7 @@ class ReminderService extends System.ServiceDelegate {
         if (Application has :loadResource) {
             Background.requestApplicationWake(Application.loadResource(Rez.Strings.ReminderPrompt) as Lang.String);
         } else {
-            Background.requestApplicationWake("Time for a session");
+            Background.requestApplicationWake("Time for Kegel exercises. Start a session?");
         }
         ReminderScheduler.reschedule();
         Background.exit(null);
