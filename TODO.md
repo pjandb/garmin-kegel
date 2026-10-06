@@ -58,7 +58,7 @@ Each second of a squeeze after the first gets a 100 ms pulse at 40% (`Haptics.ho
 ## Device support
 
 - **Forerunner 570 47 mm.** The SDK docs list `fr57047mm` as a device id, so the id is right. The compiler reports it as "Invalid device id" only because that device profile is not installed here (`Devices/` holds just `fr57042mm`). Install the 47 mm profile in the SDK Manager, add the product to `manifest.xml`, and run the app in the simulator at 454 x 454.
-- **Launcher icon** is still the placeholder pattern, now resized to the 54 x 54 the device wants (the build warning is gone). Replace it with real artwork.
+- **Launcher icon** has not been seen in the watch's app list, in the simulator or on a device. Check that it reads at 54 x 54 on the AMOLED and that the launcher does not crop or mask the disc.
 
 ## Project health
 
