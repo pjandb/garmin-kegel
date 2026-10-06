@@ -134,7 +134,7 @@ resources/
   strings/strings.xml
   drawables/
     drawables.xml
-    launcher_icon.png     # 54x54 placeholder, swap in a designed icon
+    launcher_icon.png     # 54x54: ring, dot and vibration arcs on a teal disc
 source/
   KegelApp.mc             # Application.AppBase entry
   ReminderService.mc      # background service: shows the reminder prompt
@@ -172,4 +172,3 @@ The drawing code uses dynamic `dc.getWidth()/getHeight()` so most round screens 
 - Custom workout builder (configure hold / rest / reps on watch)
 - Localization beyond English
 - Optional FIT activity recording so sessions show up in Garmin Connect
-- Polished launcher icon
