@@ -1,30 +1,55 @@
+using Toybox.Lang;
 using Toybox.WatchUi;
 using Toybox.Graphics;
 
 //
-// Shown after the engine fires PHASE_DONE. Auto-dismissed by the delegate
-// on any input. History persistence will be wired up in feat/history.
+// Shown after the engine fires PHASE_DONE: "Done!" with the preset name
+// and the total number of completed workouts under it. Dismissed by the
+// delegate on select or back. The session is already in the history by the
+// time this is shown, so the total includes it.
 //
 class WorkoutCompleteView extends WatchUi.View {
 
-    function initialize() {
+    hidden var name as Lang.String;
+    hidden var total as Lang.String;
+
+    function initialize(presetName as Lang.String, totalWorkouts as Lang.Number) {
         View.initialize();
+        name = presetName;
+        total = Format.workoutCount(totalWorkouts);
     }
 
-    function onUpdate(dc) {
-        var w = dc.getWidth();
-        var h = dc.getHeight();
+    function onUpdate(dc as Graphics.Dc) as Void {
+        var cx = dc.getWidth() / 2;
+        var titleH = dc.getFontHeight(Graphics.FONT_LARGE);
+        var lineH = dc.getFontHeight(Graphics.FONT_TINY);
+        var y = (dc.getHeight() - titleH - 2 * lineH) / 2;
 
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
         dc.clear();
 
         dc.setColor(Graphics.COLOR_GREEN, Graphics.COLOR_TRANSPARENT);
         dc.drawText(
-            w / 2,
-            h / 2,
+            cx,
+            y,
             Graphics.FONT_LARGE,
-            WatchUi.loadResource(Rez.Strings.WorkoutComplete),
-            Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER
+            WatchUi.loadResource(Rez.Strings.WorkoutComplete) as Lang.String,
+            Graphics.TEXT_JUSTIFY_CENTER
+        );
+        dc.setColor(Graphics.COLOR_LT_GRAY, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(
+            cx,
+            y + titleH,
+            Graphics.FONT_TINY,
+            name,
+            Graphics.TEXT_JUSTIFY_CENTER
+        );
+        dc.drawText(
+            cx,
+            y + titleH + lineH,
+            Graphics.FONT_TINY,
+            total,
+            Graphics.TEXT_JUSTIFY_CENTER
         );
     }
 }
@@ -35,15 +60,15 @@ class WorkoutCompleteDelegate extends WatchUi.BehaviorDelegate {
         BehaviorDelegate.initialize();
     }
 
-    function onSelect() {
+    function onSelect() as Lang.Boolean {
         return popToMenu();
     }
 
-    function onBack() {
+    function onBack() as Lang.Boolean {
         return popToMenu();
     }
 
-    hidden function popToMenu() {
+    hidden function popToMenu() as Lang.Boolean {
         // Pop the complete view; underlying preset-select / menu remains.
         WatchUi.popView(WatchUi.SLIDE_RIGHT);
         return true;

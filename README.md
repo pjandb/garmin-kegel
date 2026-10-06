@@ -2,22 +2,29 @@
 
 A discreet, vibration-only Kegel (pelvic floor) exercise app for Garmin watches, built with Connect IQ (Monkey C).
 
-**MVP target device:** Forerunner 570.
+**MVP target device:** Forerunner 570 (42 mm).
 
 ## Features
 
-- 3 evidence-based presets (Beginner / Intermediate / Advanced) following standard PFMT structure (slow endurance + fast power contractions, rest ≥ hold)
+- 4 presets (Beginner / Intermediate / Advanced / Intense) following the standard PFMT structure (slow endurance + fast power contractions, rest ≥ hold)
 - Vibration-only cues with distinct patterns per phase — no tones, screen can sleep mid-session
-- Live workout view: large countdown, color-coded phase label, outer progress ring
-- In-app history of completed sessions (capped at the 50 most recent)
+- Live workout view: large countdown, color-coded phase label, outer progress ring showing elapsed time
+- Vibration strength setting (Low / Medium / High) in the main menu
+- Pause / resume with the select button; Back asks before stopping
+- In-app history of completed sessions (capped at the 50 most recent), with a "Clear history" row
+- The completion screen shows how many workouts you have done in total (clearing the history resets the count)
+- Up to 10 daily reminders. When one is due and the app is closed, the watch shows its "open app?" prompt
 
 ## Preset details
 
-| Preset | Slow phase | Fast phase | Approx. duration |
-|---|---|---|---|
-| Beginner | 3s hold / 6s rest × 10 | 1s / 1s × 10 | ~2 min |
-| Intermediate | 6s / 6s × 10 (2 sets, 30s break) | 1s / 1s × 10 | ~5 min |
-| Advanced | 10s / 10s × 10 (3 sets, 30s break) | 1s / 1s × 15 | ~11 min |
+| Preset | Slow phase | Break before fast phase | Fast phase | Duration |
+|---|---|---|---|---|
+| Beginner | 3s hold / 6s relax × 10 | 15s | 1s / 1s × 10 | 2:02 (~2 min) |
+| Intermediate | 6s / 6s × 10, 2 sets with a 30s break between | 30s | 1s / 1s × 10 | 5:11 (~5 min) |
+| Advanced | 10s / 10s × 10, 2 sets with a 30s break between | 30s | 1s / 1s × 15 | 7:53 (~8 min) |
+| Intense | 10s / 10s × 8 | 10s | 1s / 1s × 10 | 3:03 (~3 min) |
+
+Durations include the 3-second silent countdown at the start. The last hold of a slow set goes straight into the break: there is no relax phase before a break.
 
 ## Vibration patterns
 
@@ -26,6 +33,19 @@ A discreet, vibration-only Kegel (pelvic floor) exercise app for Garmin watches,
 - **Set break / transition** — single long pulse
 - **Workout complete** — triple pulse
 - **Ready countdown** — silent
+- **Resume after a pause** — the cue of the phase being resumed is repeated
+
+### Strength
+
+The **Vibration** row in the main menu shows the current strength. Selecting it steps Low → Medium → High → Low and plays a sample squeeze cue at the new strength. Medium is the default. The setting changes how hard the motor is driven, not the patterns:
+
+| Level | Squeeze / break / complete | Relax |
+|---|---|---|
+| Low | 40% | 30% |
+| Medium | 75% | 50% |
+| High | 100% | 70% |
+
+The watch's own vibration setting still applies: if vibration is turned off in the system settings, the app stays silent.
 
 ---
 
@@ -81,9 +101,20 @@ Reload VS Code if it doesn't pick the changes up.
 
 1. Open this project folder in VS Code.
 2. Press `F5` (or run the command palette: **Monkey C: Run App**).
-3. When prompted, choose **fr57042mm** or **fr57047mm** as the target device (matching the size of your watch).
+3. When prompted, choose **fr57042mm** as the target device. It is the only product in the manifest; the 47 mm watch (`fr57047mm`) is not supported yet, see `TODO.md`.
 
 The Connect IQ Simulator launches and loads the app. Vibration is shown as on-screen events in the simulator's status panel.
+
+### Run the unit tests
+
+`source/tests/` holds `(:test)` functions for the presets, the workout engine, the reminder scheduler, the vibration levels and the time picker. Use the Test Explorer in VS Code, or from the command line with the simulator running:
+
+```bash
+monkeyc -f monkey.jungle -d fr57042mm -o bin/garmin-kegel-test.prg -y <path/to/developer_key.der> -w --unit-test
+monkeydo bin/garmin-kegel-test.prg fr57042mm -t
+```
+
+`monkey.jungle` pins strict type checking, so every build is checked at that level.
 
 ### Sideload to a Forerunner 570
 
@@ -97,26 +128,35 @@ The Connect IQ Simulator launches and loads the app. Vibration is shown as on-sc
 ## Project structure
 
 ```
-manifest.xml              # Connect IQ app manifest (FR570)
-monkey.jungle             # Build config
+manifest.xml              # Connect IQ app manifest (FR570 42 mm, Background permission)
+monkey.jungle             # Build config (strict type checking)
 resources/
   strings/strings.xml
   drawables/
     drawables.xml
-    launcher_icon.png     # placeholder, swap in a designed icon
+    launcher_icon.png     # 54x54 placeholder, swap in a designed icon
 source/
   KegelApp.mc             # Application.AppBase entry
+  ReminderService.mc      # background service: shows the reminder prompt
   model/
     Preset.mc             # PHASE_* enum, presets, phase builder
-    WorkoutEngine.mc      # state machine, 1Hz timer, vibration
+    WorkoutEngine.mc      # state machine, wall-clock timing, fires the cues
+    Haptics.mc            # vibration patterns and strength setting
     HistoryStore.mc       # Application.Storage wrapper
+    RemindersStore.mc     # Application.Storage wrapper
+    ReminderScheduler.mc  # registers the next reminder's background event
   views/
     MainMenuView/Delegate     # top-level Menu2
     PresetSelectView/Delegate # preset picker
-    WorkoutView/Delegate      # active session UI
+    WorkoutView/Delegate      # active session UI, pause, stop prompt
     WorkoutCompleteView       # post-session screen
     HistoryView/Delegate      # past sessions list
+    RemindersView/Delegate    # reminders list
+    ReminderEditView          # time / enabled / delete for one reminder
+    TimePickerView            # time entry (24-hour, 5-minute steps), styled after the watch's alarm time screen
     AboutView                 # static info screen
+    Format.mc                 # shared time / duration formatting
+  tests/                      # (:test) unit tests
 ```
 
 ## Adding more devices

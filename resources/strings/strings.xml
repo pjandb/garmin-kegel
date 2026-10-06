@@ -6,11 +6,18 @@
     <string id="MenuStart">Start workout</string>
     <string id="MenuHistory">History</string>
     <string id="MenuAbout">About</string>
+    <string id="MenuVibration">Vibration</string>
+
+    <!-- Vibration strength -->
+    <string id="LevelLow">Low</string>
+    <string id="LevelMedium">Medium</string>
+    <string id="LevelHigh">High</string>
 
     <!-- Presets -->
     <string id="PresetBeginner">Beginner</string>
     <string id="PresetIntermediate">Intermediate</string>
     <string id="PresetAdvanced">Advanced</string>
+    <string id="PresetIntense">Intense</string>
 
     <!-- Workout phases -->
     <string id="PhaseSqueeze">SQUEEZE</string>
@@ -20,10 +27,15 @@
 
     <!-- Completion -->
     <string id="WorkoutComplete">Done!</string>
-    <string id="WorkoutAbandoned">Stopped</string>
+    <string id="TotalOne">1 workout in total</string>
+    <string id="TotalMany">$1$ workouts in total</string>
+    <string id="WorkoutPaused">PAUSED</string>
+    <string id="WorkoutStopPrompt">Stop workout?</string>
 
     <!-- History -->
     <string id="HistoryEmpty">No sessions yet</string>
+    <string id="HistoryClear">Clear history</string>
+    <string id="HistoryClearPrompt">Clear history?</string>
 
     <!-- Reminders -->
     <string id="MenuReminders">Reminders</string>
@@ -32,8 +44,16 @@
     <string id="ReminderTime">Time</string>
     <string id="ReminderEnabled">Enabled</string>
     <string id="ReminderDelete">Delete</string>
-    <string id="ReminderHour">Hour</string>
-    <string id="ReminderMinute">Minute</string>
+    <string id="ReminderHour">Set Hours</string>
+    <string id="ReminderMinute">Set Minutes</string>
+    <string id="ReminderExists">Time already set</string>
+    <string id="ReminderPrompt" scope="background">Time for a session</string>
     <string id="LabelOn">On</string>
     <string id="LabelOff">Off</string>
+    <string id="LabelAm">AM</string>
+    <string id="LabelPm">PM</string>
+
+    <!-- About -->
+    <string id="AboutTagline1">Discreet pelvic floor</string>
+    <string id="AboutTagline2">training</string>
 </strings>

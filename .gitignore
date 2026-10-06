@@ -12,7 +12,7 @@ developer_key*
 .DS_Store
 
 # Editor / IDE
-.vscode/
+.vscode/*
 !.vscode/settings.example.json
 .idea/
 *.swp
