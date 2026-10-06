@@ -2,7 +2,8 @@
 
 Vibration-only Kegel (pelvic floor) trainer for Garmin watches. Connect IQ `watch-app` written in Monkey C, ~1.8k lines including tests, no barrels. One permission: `Background`, for reminders.
 
-- Target device: `fr57042mm` only. `fr57047mm` is the 47 mm id in the SDK docs, but its device profile is not installed on this machine, so the compiler rejects it ("Invalid device id"). Do not re-add it until the profile is installed and the app has been run on it.
+- Target devices: the 50 round AMOLED watches in `manifest.xml` (360 to 466 px, API 3.2 to 6.0). `fr57042mm` is the device the app was designed on and the one to check first. A product needs its device profile installed (SDK Manager), or the compiler rejects it ("Invalid device id"). Round MIP and rectangular watches are not supported; do not add them without the layout and colour work noted in `TODO.md`.
+- Launcher icon: each watch wants one size (`launcherIcon` in its profile's `compiler.json`), and any other gets rescaled with a compiler warning. `resources/` holds the 54 px icon; `monkey.jungle` adds `resources-launcher/<size>` to the resource path of every device that wants another size. `tools/launcher_icon.py` draws them. A new product needs a line there unless it wants 54 px.
 - `minApiLevel` 3.2.0, English only.
 - Known bugs, gaps and unverified device behavior are tracked in `TODO.md`. Check it before starting work, and remove items as they are fixed.
 - User setup, sideloading and preset tables live in `README.md`.
@@ -24,7 +25,7 @@ monkeydo bin/garmin-kegel-test.prg fr57042mm -t
 
 `monkeyc` lives in `~/Library/Application Support/Garmin/ConnectIQ/Sdks/<sdk>/bin` (the current SDK path is in `~/Library/Application Support/Garmin/ConnectIQ/current-sdk.cfg`) and needs a Java runtime on `PATH` or via `JAVA_HOME`. Any RSA key in PKCS#8 DER form will sign a local build.
 
-`monkey.jungle` sets `project.typecheck = 3` (strict), so no `-l` flag is needed. On SDK 9.2.0 the project builds at strict with **zero warnings**, and the test build too. That is the bar: no errors, no new warnings. Every function, parameter and member is annotated.
+`monkey.jungle` sets `project.typecheck = 3` (strict), so no `-l` flag is needed. On SDK 9.2.0 the project builds at strict with **zero warnings** for every product in the manifest, and the test build too. That is the bar: no errors, no new warnings. Build the devices one after another: parallel `monkeyc` runs in the same project directory overwrite each other's generated files and fail with random "Undefined symbol" errors. Every function, parameter and member is annotated.
 
 `.github/workflows/build.yml` compiles with `--unit-test` and runs the tests through `matco/action-connectiq-tester`. It was written without being run; check the first Actions run.
 
@@ -60,14 +61,14 @@ MainMenu ─ Start ────── PresetSelect ─ Workout ─(switchTo)─ 
          └ About
 ```
 
-Every list screen is a `WatchUi.Menu2` subclass paired with a `Menu2InputDelegate`. Custom-drawn screens (Workout, WorkoutComplete, About, TimePicker) extend `WatchUi.View` and size everything from `dc.getWidth()` / `dc.getHeight()`; there are no XML layouts. Some screens keep the delegate in the same file as the view (About, WorkoutComplete, ReminderEdit, TimePicker); others use a separate `*Delegate.mc`. Confirmation delegates live in the file of the delegate that pushes them.
+Every list screen is a `WatchUi.Menu2` subclass paired with a `Menu2InputDelegate`. Custom-drawn screens (Workout, WorkoutComplete, About, TimePicker) extend `WatchUi.View` and size everything from `dc.getWidth()` / `dc.getHeight()` and the font metrics; there are no XML layouts. Pixel constants in `WorkoutView` are for a 390 px screen and go through `scaled()`. Some screens keep the delegate in the same file as the view (About, WorkoutComplete, ReminderEdit, TimePicker); others use a separate `*Delegate.mc`. Confirmation delegates live in the file of the delegate that pushes them.
 
 ### Workout
 
 - A preset is a flat array of `Phase(type, durationSeconds)`. Each squeeze is followed by a relax or a rest, never both: the last hold of a slow set goes straight into the set break (`Preset.appendSlowSet`).
 - `WorkoutEngine` derives the phase from active elapsed time (`System.getTimer()`, minus time paused), not from counting ticks. A one-shot timer is re-armed for each whole-second boundary. `advanceTo(sec)` is the clock-free state machine the tests drive; keep it free of timer and clock calls.
 - Vibration is the only cue and is fired on entering a phase. The engine never depends on the display. Patterns live in `Haptics.cue()` and are documented at the top of `Haptics.mc` and in the README; keep the two in sync.
-- While a squeeze is held, `advanceTo` plays `Haptics.holdPulse()` on each further whole second of the phase (`holdPulseDue`). It is 100 ms at duty 40. 1-second squeezes get no hold pulse. Unverified on device.
+- While a squeeze is held, `advanceTo` plays `Haptics.holdPulse()` on each further whole second of the phase (`holdPulseDue`). It is 100 ms at duty 40. 1-second squeezes get no hold pulse. On the FR570 42 mm it is felt and distinct from the phase cues; other watches' motors are unverified.
 - Vibration strength is fixed, by the user's decision: phase-change cues at duty 100 (relax 70), hold pulse at 40 (`Haptics.DUTY_*`). A Low / Medium / High setting existed and was removed; do not re-add it unasked. Watches that had it may still hold a `vibe` storage key, which nothing reads.
 - `start()` begins or resumes; `pause()` suspends; `abandon()` ends for good. Resuming repeats the current phase's cue.
 - `WorkoutView` owns the engine: `onShow` starts/resumes it (unless the user paused with select), `onHide` pauses it. So a hide/show cycle, including the stop prompt, continues from the same second.
@@ -91,7 +92,7 @@ Reminder writes are atomic per user action: `TimePickerView` holds the hour and 
 - `RemindersStore.save()` calls `ReminderScheduler.schedule()`, which registers one `Background` temporal event for the soonest enabled reminder (Connect IQ allows only one). `getInitialView` re-registers on every launch.
 - When the event fires, `ReminderService.onTemporalEvent` calls `Background.requestApplicationWake` (the system's "open app?" prompt) and registers the next reminder. A background process cannot vibrate or draw, so the prompt is the whole reminder.
 - `KegelApp`, `ReminderService`, `RemindersStore` and `ReminderScheduler` are `(:background)`. Anything they call must be too; the strict checker enforces it. The prompt string has `scope="background"` in `strings.xml`.
-- None of this has been seen firing, in the simulator or on a watch. Only `nextFireTime()` is unit-tested. Do not describe reminders as verified.
+- A reminder has been seen firing at its set time on the FR570 42 mm (2026-10-06). Not seen: the next reminder firing without the app being opened in between, and anything on another watch or in the simulator. Only `nextFireTime()` is unit-tested. Do not describe reminders as verified beyond that.
 
 ## Monkey C rules learned the hard way
 
@@ -103,9 +104,10 @@ Each of these cost at least one fix PR (see `git log`).
 - **Overrides must match the parent's declared return type exactly**, including nullability (`Object?`, `Drawable?`).
 - **Do not use `WatchUi.Picker`.** It was tried twice for time entry. On the FR570 it shows one column at a time, with the title slot near the top and the column slot fixed in the lower half. The system paints after `onUpdate` returns and clips each column's drawable to its slot, so an app cannot move either. It also counts every pattern entry, the ":" separator included, in both `:defaults` and the values passed to `onAccept`; the first attempt stored a Drawable as the minute that way. Time entry is the custom-drawn `TimePickerView`.
 - **Refreshing a Menu2:** do it from both `initialize` and `onShow`, and do not call `Menu2.onShow()` as a super-call. Avoid rebuilding when nothing changed, since a rebuild likely resets the scroll position: fixed rows keep their `MenuItem` and call `setSubLabel` (`ReminderEditView.refresh()`); lists compare a signature and use `updateItem` when the row count is unchanged (`RemindersView.rebuild()`). A full rebuild clears with `while (deleteItem(0) != null) {}`. After an in-place change, follow with `WatchUi.requestUpdate()`.
-- **`ConfirmationDelegate.onResponse`:** the prompt pops itself. One extra `WatchUi.popView` inside `onResponse` is meant to pop the view under it (the stop-workout flow relies on this; unverified on device).
+- **`ConfirmationDelegate.onResponse`:** the prompt pops itself. One extra `WatchUi.popView` inside `onResponse` is meant to pop the view under it (the stop-workout flow relies on this; it lands on the preset list on the FR570 42 mm).
 - **Menu item ids** are symbols for fixed rows (`:start`, `:add`, `:empty`, `:clear`), integers for indexed rows, and the `PresetDef` object itself in PresetSelect.
 - **Guard optional APIs** with `has`, as in `Attention has :vibrate`.
+- **The start button is not always select.** On `venu`, `d2air` and `d2airx10` the device profile maps no behavior to it, so `onSelect` only comes from a tap. The custom-drawn screens that act on select also handle `onKey` with `KEY_ENTER` and forward it to `onSelect`.
 
 ## Conventions
 

@@ -2,7 +2,7 @@
 
 A discreet, vibration-only Kegel (pelvic floor) exercise app for Garmin watches, built with Connect IQ (Monkey C).
 
-**MVP target device:** Forerunner 570 (42 mm).
+**Devices:** the 50 round AMOLED watches listed in `manifest.xml` (Forerunner 70 to 970, fēnix 8 / 9 / E, epix Gen 2, Venu, vívoactive 5 / 6, Instinct 3 AMOLED and their golf, dive, aviation and MARQ variants). Developed against the Forerunner 570 (42 mm); the others compile cleanly, and the unit tests pass on a sample of them in the simulator, but none has been looked at screen by screen, see `TODO.md`.
 
 ## Features
 
@@ -57,7 +57,7 @@ The watch's own vibration setting still applies: if vibration is turned off in t
 2. Download and run the **Connect IQ SDK Manager** for macOS.
 3. Inside the SDK Manager:
    - Install the latest **Connect IQ SDK**.
-   - Install the **Forerunner 570** device profile (and any others you want to target).
+   - Install the **Forerunner 570** device profile, and the profile of every other product in `manifest.xml` you want to build for. The compiler rejects a device whose profile is missing ("Invalid device id").
 
 The SDK Manager places the SDK under `~/Library/Application Support/Garmin/ConnectIQ/Sdks/` and exposes a "current SDK" symlink.
 
@@ -101,7 +101,7 @@ Reload VS Code if it doesn't pick the changes up.
 
 1. Open this project folder in VS Code.
 2. Press `F5` (or run the command palette: **Monkey C: Run App**).
-3. When prompted, choose **fr57042mm** as the target device. It is the only product in the manifest; the 47 mm watch (`fr57047mm`) is not supported yet, see `TODO.md`.
+3. When prompted, choose the target device, for example **fr57042mm**.
 
 The Connect IQ Simulator launches and loads the app. Vibration is shown as on-screen events in the simulator's status panel.
 
@@ -128,13 +128,15 @@ monkeydo bin/garmin-kegel-test.prg fr57042mm -t
 ## Project structure
 
 ```
-manifest.xml              # Connect IQ app manifest (FR570 42 mm, Background permission)
-monkey.jungle             # Build config (strict type checking)
+manifest.xml              # Connect IQ app manifest (50 round AMOLED watches, Background permission)
+monkey.jungle             # Build config (strict type checking, launcher icon size per device)
 resources/
   strings/strings.xml
   drawables/
     drawables.xml
     launcher_icon.png     # 54x54: ring, dot and vibration arcs on a teal disc
+resources-launcher/<size>/  # the same icon at 38, 56, 60, 61, 65 and 70 px
+tools/launcher_icon.py    # draws the icons in resources-launcher/
 source/
   KegelApp.mc             # Application.AppBase entry
   ReminderService.mc      # background service: shows the reminder prompt
@@ -163,9 +165,10 @@ source/
 
 1. In the SDK Manager, install the device profile.
 2. Add a `<iq:product id="..."/>` entry to `manifest.xml`.
-3. Build & test in the simulator with that device.
+3. Look up `launcherIcon` in the profile's `compiler.json` (`~/Library/Application Support/Garmin/ConnectIQ/Devices/<id>/`). If it is not 54 px, add a `<id>.resourcePath` line for that size to `monkey.jungle`; for a size that does not exist yet, add it to `SIZES` in `tools/launcher_icon.py` and run the script.
+4. Build & test in the simulator with that device.
 
-The drawing code uses dynamic `dc.getWidth()/getHeight()` so most round screens should work without per-device layouts. Square / rectangular screens may need layout tweaks under `resources-<device>/`.
+The drawing code sizes everything from `dc.getWidth()/getHeight()` and the system fonts, so round AMOLED screens need no per-device layout. Still to do: round MIP screens (64 colours, down to 208 px; the ring and title glows are RGB gradients) and rectangular screens, which need layout work.
 
 ## Roadmap (post-MVP)
 

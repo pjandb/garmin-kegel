@@ -24,6 +24,8 @@ class WorkoutView extends WatchUi.View {
 
     // Progress ring: its stroke width, and the glow under the filled part,
     // which reaches GLOW_STEPS * GLOW_STEP_WIDTH pixels toward the centre.
+    // Pixel sizes are for a screen REFERENCE_SIZE across and scale with it.
+    static const REFERENCE_SIZE = 390;
     static const RING_WIDTH = 6;
     static const GLOW_STEPS = 5;
     static const GLOW_STEP_WIDTH = 4;
@@ -102,11 +104,16 @@ class WorkoutView extends WatchUi.View {
         // Outer progress ring
         drawProgressRing(dc, cx, cy, phaseColor);
 
-        // Phase label (top third)
+        // Phase label, a quarter of the way down, or higher on watches
+        // whose countdown font is tall enough to reach it there.
+        var labelY = cy - (dc.getFontHeight(Graphics.FONT_NUMBER_THAI_HOT) + dc.getFontHeight(Graphics.FONT_MEDIUM)) / 2;
+        if (labelY > h / 4) {
+            labelY = h / 4;
+        }
         dc.setColor(phaseColor, Graphics.COLOR_TRANSPARENT);
         dc.drawText(
             cx,
-            h / 4,
+            labelY,
             Graphics.FONT_MEDIUM,
             phaseLabel,
             Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER
@@ -124,10 +131,13 @@ class WorkoutView extends WatchUi.View {
     }
 
     hidden function drawProgressRing(dc as Graphics.Dc, cx as Lang.Number, cy as Lang.Number, color as Graphics.ColorType) as Void {
-        var radius = (cx < cy ? cx : cy) - 4;
+        var half = cx < cy ? cx : cy;
+        var ringWidth = scaled(RING_WIDTH, half * 2);
+        var glowStep = scaled(GLOW_STEP_WIDTH, half * 2);
+        var radius = half - ringWidth / 2 - 1;
 
         // Background ring (dim grey)
-        dc.setPenWidth(RING_WIDTH);
+        dc.setPenWidth(ringWidth);
         dc.setColor(Graphics.COLOR_DK_GRAY, Graphics.COLOR_TRANSPARENT);
         dc.drawCircle(cx, cy, radius);
 
@@ -143,11 +153,11 @@ class WorkoutView extends WatchUi.View {
         // top and is rounded only at its moving end.
         for (var i = GLOW_STEPS; i >= 1; i--) {
             dc.setColor(dim(color, GLOW_STEPS + 1 - i, (GLOW_STEPS + 1) * 2), Graphics.COLOR_TRANSPARENT);
-            drawSweep(dc, cx, cy, radius, sweep, RING_WIDTH + i * GLOW_STEP_WIDTH * 2, true);
+            drawSweep(dc, cx, cy, radius, sweep, ringWidth + i * glowStep * 2, true);
         }
 
         dc.setColor(color, Graphics.COLOR_TRANSPARENT);
-        drawSweep(dc, cx, cy, radius, sweep, RING_WIDTH, false);
+        drawSweep(dc, cx, cy, radius, sweep, ringWidth, false);
     }
 
     // An arc of the given stroke width whose moving end is rounded by a
@@ -172,6 +182,11 @@ class WorkoutView extends WatchUi.View {
             cy - (radius * Math.sin(end)).toNumber(),
             width / 2
         );
+    }
+
+    // px on a REFERENCE_SIZE screen, as pixels on one of the given size.
+    hidden function scaled(px as Lang.Number, size as Lang.Number) as Lang.Number {
+        return (px * size + REFERENCE_SIZE / 2) / REFERENCE_SIZE;
     }
 
     // color at num/den of its brightness.
