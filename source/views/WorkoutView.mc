@@ -163,7 +163,9 @@ class WorkoutView extends WatchUi.View {
     // An arc of the given stroke width whose moving end is rounded by a
     // disc of the stroke's width; roundStart does the same for the fixed
     // end at 12 o'clock. The end angle is kept in 0..359; a full sweep is
-    // a circle, since drawArc with equal angles is ambiguous.
+    // a circle, since drawArc with equal angles is ambiguous. The disc's
+    // centre is rounded to the nearest pixel: truncating pulls both
+    // coordinates toward the screen centre and bends the tip inward.
     hidden function drawSweep(dc as Graphics.Dc, cx as Lang.Number, cy as Lang.Number, radius as Lang.Number,
             sweep as Lang.Number, width as Lang.Number, roundStart as Lang.Boolean) as Void {
         dc.setPenWidth(width);
@@ -178,8 +180,8 @@ class WorkoutView extends WatchUi.View {
             dc.fillCircle(cx, cy - radius, width / 2);
         }
         dc.fillCircle(
-            cx + (radius * Math.cos(end)).toNumber(),
-            cy - (radius * Math.sin(end)).toNumber(),
+            cx + Math.round(radius * Math.cos(end)).toNumber(),
+            cy - Math.round(radius * Math.sin(end)).toNumber(),
             width / 2
         );
     }
