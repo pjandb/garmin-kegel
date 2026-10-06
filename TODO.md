@@ -2,7 +2,7 @@
 
 What is left after the sweep on branch `feat/todo-sweep` (2026-10-06), which worked through the earlier review findings.
 
-State of verification: the project compiles at strict type-check level with zero warnings on SDK 9.2.0 for `fr57042mm`, the 16 unit tests pass in the simulator, and the app starts in the simulator without error output. No screen has been driven by hand in the simulator, and nothing has run on a watch. Items marked **verify** are new or changed behavior that only a manual run can settle.
+State of verification: the project compiles at strict type-check level with zero warnings on SDK 9.2.0 for `fr57042mm`, the 16 unit tests pass in the simulator, and the app starts in the simulator without error output. On 2026-10-06 a release build of branch `feat/more-devices` (commit `600bd7b`) was sideloaded onto a Forerunner 570 42 mm and reported as "all looks and feels good". Which of the items below were exercised was not recorded, so none has been struck on that basis; reminders firing and an untouched 8-minute session in particular should not be assumed covered. Items marked **verify** are new or changed behavior that only a manual run can settle.
 
 ## Needs a manual run
 
