@@ -55,6 +55,25 @@ module Format {
         return ((seconds + 30) / 60).toString() + " min";
     }
 
+    // "1 workout in total", "12 workouts in total".
+    function workoutCount(count as Lang.Number) as Lang.String {
+        if (count == 1) {
+            return WatchUi.loadResource(Rez.Strings.TotalOne) as Lang.String;
+        }
+        return Lang.format(WatchUi.loadResource(Rez.Strings.TotalMany) as Lang.String, [ count ]);
+    }
+
+    // "Low", "Medium" or "High" for a Haptics.LEVEL_* value.
+    function vibeLevel(level as Lang.Number) as Lang.String {
+        var id = Rez.Strings.LevelMedium;
+        if (level == Haptics.LEVEL_LOW) {
+            id = Rez.Strings.LevelLow;
+        } else if (level == Haptics.LEVEL_HIGH) {
+            id = Rez.Strings.LevelHigh;
+        }
+        return WatchUi.loadResource(id) as Lang.String;
+    }
+
     function hour12(hour as Lang.Number) as Lang.Number {
         var h = hour % 12;
         return h == 0 ? 12 : h;

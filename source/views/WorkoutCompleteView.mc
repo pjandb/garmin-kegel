@@ -4,22 +4,26 @@ using Toybox.Graphics;
 
 //
 // Shown after the engine fires PHASE_DONE: "Done!" with the preset name
-// and session duration under it. Dismissed by the delegate on select or
-// back. The session is already in the history by the time this is shown.
+// and the total number of completed workouts under it. Dismissed by the
+// delegate on select or back. The session is already in the history by the
+// time this is shown, so the total includes it.
 //
 class WorkoutCompleteView extends WatchUi.View {
 
-    hidden var summary as Lang.String;
+    hidden var name as Lang.String;
+    hidden var total as Lang.String;
 
-    function initialize(presetName as Lang.String, durationSec as Lang.Number) {
+    function initialize(presetName as Lang.String, totalWorkouts as Lang.Number) {
         View.initialize();
-        summary = presetName + " · " + Format.duration(durationSec);
+        name = presetName;
+        total = Format.workoutCount(totalWorkouts);
     }
 
     function onUpdate(dc as Graphics.Dc) as Void {
         var cx = dc.getWidth() / 2;
         var titleH = dc.getFontHeight(Graphics.FONT_LARGE);
-        var y = (dc.getHeight() - titleH - dc.getFontHeight(Graphics.FONT_TINY)) / 2;
+        var lineH = dc.getFontHeight(Graphics.FONT_TINY);
+        var y = (dc.getHeight() - titleH - 2 * lineH) / 2;
 
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
         dc.clear();
@@ -37,7 +41,14 @@ class WorkoutCompleteView extends WatchUi.View {
             cx,
             y + titleH,
             Graphics.FONT_TINY,
-            summary,
+            name,
+            Graphics.TEXT_JUSTIFY_CENTER
+        );
+        dc.drawText(
+            cx,
+            y + titleH + lineH,
+            Graphics.FONT_TINY,
+            total,
             Graphics.TEXT_JUSTIFY_CENTER
         );
     }

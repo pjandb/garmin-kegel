@@ -38,13 +38,14 @@ If `monkeyc` or Java is not available on the machine, you cannot compile. Say so
 source/KegelApp.mc          AppBase; initial view is MainMenuView; returns the service delegate
 source/ReminderService.mc   background ServiceDelegate, fires the reminder prompt
 source/model/               no UI imports
-  Preset.mc                 PHASE_* enum, Phase, PresetDef, the three hard-coded presets
-  WorkoutEngine.mc          phase state machine, wall-clock timing, vibration patterns
+  Preset.mc                 PHASE_* enum, Phase, PresetDef, the four hard-coded presets
+  WorkoutEngine.mc          phase state machine, wall-clock timing, fires the cues
+  Haptics.mc                vibration patterns, strength level (Application.Storage key "vibe")
   HistoryStore.mc           Application.Storage wrapper, key "history"
   RemindersStore.mc         Application.Storage wrapper, key "reminders"
   ReminderScheduler.mc      registers the next reminder as a Background temporal event
 source/views/               one View + Delegate per screen, plus Format.mc (shared text formatting)
-source/tests/               (:test) unit tests for Preset, WorkoutEngine, ReminderScheduler
+source/tests/               (:test) unit tests for Preset, WorkoutEngine, ReminderScheduler, Haptics
 resources/strings/          all user-facing strings (Rez.Strings.*)
 ```
 
@@ -56,6 +57,7 @@ MainMenu ─ Start ────── PresetSelect ─ Workout ─(switchTo)─ 
          ├ History ──── Confirmation (clear?)
          ├ Reminders ─┬ ReminderEdit ─ HourPicker ─(switchTo)─ MinutePicker
          │            └ (add) ──────── HourPicker ─(switchTo)─ MinutePicker
+         ├ Vibration   (no screen: the row cycles Low / Medium / High in place)
          └ About
 ```
 
@@ -63,19 +65,22 @@ Every list screen is a `WatchUi.Menu2` subclass paired with a `Menu2InputDelegat
 
 ### Workout
 
-- A preset is a flat array of `Phase(type, durationSeconds)`.
+- A preset is a flat array of `Phase(type, durationSeconds)`. Each squeeze is followed by a relax or a rest, never both: the last hold of a slow set goes straight into the set break (`Preset.appendSlowSet`).
 - `WorkoutEngine` derives the phase from active elapsed time (`System.getTimer()`, minus time paused), not from counting ticks. A one-shot timer is re-armed for each whole-second boundary. `advanceTo(sec)` is the clock-free state machine the tests drive; keep it free of timer and clock calls.
-- Vibration is the only cue and is fired on entering a phase. The engine never depends on the display. Patterns are documented at the top of `WorkoutEngine.mc` and in the README; keep the two in sync.
+- Vibration is the only cue and is fired on entering a phase. The engine never depends on the display. Patterns live in `Haptics.cue()` and are documented at the top of `Haptics.mc` and in the README; keep the two in sync.
+- Vibration strength is a Low / Medium / High level that only changes the duty cycle of the pulses, via `Haptics.duty()`. Medium is the default and matches the original fixed values (75 strong, 50 for relax). The engine reads the level once in `initialize`. The main menu's Vibration row steps the level, updates its own sub-label and plays a sample squeeze cue. Whether the three levels feel different on the FR570 motor is unverified.
 - `start()` begins or resumes; `pause()` suspends; `abandon()` ends for good. Resuming repeats the current phase's cue.
 - `WorkoutView` owns the engine: `onShow` starts/resumes it (unless the user paused with select), `onHide` pauses it. So a hide/show cycle, including the stop prompt, continues from the same second.
 - `progressFraction()` is elapsed seconds over `totalDuration()`.
-- Only completed workouts are recorded, with the engine's active duration. Back asks for confirmation, then abandons silently.
+- Only completed workouts are recorded, with the engine's active duration. The completion screen shows the preset name and `HistoryStore.total()`, not the duration. Back asks for confirmation, then abandons silently.
 
 ### Storage
 
 | Key | Shape | Notes |
 |---|---|---|
 | `history` | `[{ "ts" => epochSec, "name" => String, "dur" => seconds }]` | Newest first, capped at 50. `name` is the already-localized preset name, not an id. |
+| `total` | `Number` | Workouts completed since the history was last cleared. Not capped, unlike `history`. If missing, `HistoryStore.total()` falls back to the size of `history`. |
+| `vibe` | `0..2` (`Haptics.LEVEL_LOW` / `_MEDIUM` / `_HIGH`) | Vibration strength. Missing or out-of-range reads as medium. |
 | `reminders` | `[{ "h" => 0..23, "m" => 0..59, "on" => Boolean }]` | Insertion order, max 10, times unique. Reminders are addressed by array index everywhere; `RemindersView` sorts by time for display only and keeps the store index as the item id. |
 
 `RemindersStore.all()` drops entries that do not match the shape above and writes the cleaned list back. This self-heals data corrupted by an earlier bug on real devices; keep it. `HistoryStore.all()` skips malformed entries the same way.
@@ -100,7 +105,7 @@ Each of these cost at least one fix PR (see `git log`).
 - **Do not use `WatchUi.Picker`.** It was tried for time entry and reverted: the minute column rendered wrongly on the FR570, and `onAccept(values)` includes one entry per pattern item (separators too), which led to a Drawable being stored as the minute. Time entry is two Menu2 lists (hour, then minute in 5-minute steps).
 - **Refreshing a Menu2:** do it from both `initialize` and `onShow`, and do not call `Menu2.onShow()` as a super-call. Avoid rebuilding when nothing changed, since a rebuild likely resets the scroll position: fixed rows keep their `MenuItem` and call `setSubLabel` (`ReminderEditView.refresh()`); lists compare a signature and use `updateItem` when the row count is unchanged (`RemindersView.rebuild()`). A full rebuild clears with `while (deleteItem(0) != null) {}`. After an in-place change, follow with `WatchUi.requestUpdate()`.
 - **`ConfirmationDelegate.onResponse`:** the prompt pops itself. One extra `WatchUi.popView` inside `onResponse` is meant to pop the view under it (the stop-workout flow relies on this; unverified on device).
-- **Menu item ids** are symbols for fixed rows (`:start`, `:add`, `:empty`, `:clear`), integers for indexed rows, and the `PresetDef` object itself in PresetSelect.
+- **Menu item ids** are symbols for fixed rows (`:start`, `:vibration`, `:add`, `:empty`, `:clear`), integers for indexed rows, and the `PresetDef` object itself in PresetSelect.
 - **Guard optional APIs** with `has`, as in `Attention has :vibrate`.
 
 ## Conventions

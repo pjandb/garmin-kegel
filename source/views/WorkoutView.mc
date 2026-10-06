@@ -63,7 +63,7 @@ class WorkoutView extends WatchUi.View {
                 HistoryStore.record(name, engine.elapsedSec);
             }
             WatchUi.switchToView(
-                new WorkoutCompleteView(name, engine.elapsedSec),
+                new WorkoutCompleteView(name, HistoryStore.total()),
                 new WorkoutCompleteDelegate(),
                 WatchUi.SLIDE_LEFT
             );

@@ -1,7 +1,6 @@
 using Toybox.Lang;
 using Toybox.System;
 using Toybox.Timer;
-using Toybox.Attention;
 
 //
 // Drives a workout: phase state machine, wall-clock timing, vibration dispatch.
@@ -20,12 +19,8 @@ using Toybox.Attention;
 // start() begins the workout, or resumes it after pause(). Resuming repeats
 // the cue of the phase being resumed into.
 //
-// Phase transition vibration patterns:
-//   SQUEEZE start  : single short pulse
-//   RELAX start    : double short pulse
-//   REST start     : single long pulse
-//   DONE           : triple pulse (long final)
-//   READY          : silent (no buzz during pre-countdown)
+// The cue patterns live in Haptics.mc. The strength level is read from
+// storage once, when the engine is created.
 //
 class WorkoutEngine {
 
@@ -40,6 +35,7 @@ class WorkoutEngine {
 
     hidden var listener as (Method() as Void)?; // called on every state change
     hidden var totalSec as Lang.Number;
+    hidden var vibeLevel as Lang.Number;    // Haptics.LEVEL_*
     hidden var phaseEndSec as Lang.Number;  // elapsedSec at which the current phase ends
     hidden var bankedMs as Lang.Number;     // active time before the last resume
     hidden var resumedAt as Lang.Number;    // System.getTimer() at the last resume
@@ -52,6 +48,7 @@ class WorkoutEngine {
         preset = presetDef;
         listener = changeListener;
         totalSec = presetDef.totalDuration();
+        vibeLevel = Haptics.level();
         phaseIndex = 0;
         phaseEndSec = presetDef.phases.size() > 0 ? presetDef.phases[0].duration : 0;
         secondsLeft = phaseEndSec;
@@ -73,7 +70,7 @@ class WorkoutEngine {
         resumedAt = System.getTimer();
         var phase = currentPhase();
         if (phase != null) {
-            vibrateForPhase(phase.type);
+            Haptics.cue(phase.type, vibeLevel);
         }
         advanceTo(elapsedSec);
         scheduleTick();
@@ -143,13 +140,13 @@ class WorkoutEngine {
             elapsedSec = totalSec;
             pause();
             finished = true;
-            vibrateForPhase(Preset.PHASE_DONE);
+            Haptics.cue(Preset.PHASE_DONE, vibeLevel);
             notifyChange();
             return;
         }
         secondsLeft = phaseEndSec - sec;
         if (entered) {
-            vibrateForPhase(phases[phaseIndex].type);
+            Haptics.cue(phases[phaseIndex].type, vibeLevel);
         }
         notifyChange();
     }
@@ -190,34 +187,5 @@ class WorkoutEngine {
         if (l != null) {
             l.invoke();
         }
-    }
-
-    hidden function vibrateForPhase(type as Lang.Number) as Void {
-        if (!(Attention has :vibrate)) {
-            return;
-        }
-        var pattern;
-        if (type == Preset.PHASE_SQUEEZE) {
-            pattern = [ new Attention.VibeProfile(75, 250) ];
-        } else if (type == Preset.PHASE_RELAX) {
-            pattern = [
-                new Attention.VibeProfile(50, 120),
-                new Attention.VibeProfile(0, 80),
-                new Attention.VibeProfile(50, 120)
-            ];
-        } else if (type == Preset.PHASE_REST) {
-            pattern = [ new Attention.VibeProfile(75, 600) ];
-        } else if (type == Preset.PHASE_DONE) {
-            pattern = [
-                new Attention.VibeProfile(75, 200),
-                new Attention.VibeProfile(0, 120),
-                new Attention.VibeProfile(75, 200),
-                new Attention.VibeProfile(0, 120),
-                new Attention.VibeProfile(75, 500)
-            ];
-        } else {
-            return; // PHASE_READY: silent
-        }
-        Attention.vibrate(pattern);
     }
 }

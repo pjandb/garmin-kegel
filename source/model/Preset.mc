@@ -6,8 +6,9 @@ using Toybox.Lang;
 // All presets follow standard PFMT structure (slow endurance contractions
 // followed by fast power contractions), aligned with ICS / Bo recommendations.
 // Rest duration is always >= hold duration to avoid fatigue / muscle
-// substitution. Hard-coded values keep the MVP simple; a custom builder
-// can be added later.
+// substitution. The last hold of a slow set goes straight into the set
+// break; there is no relax phase before a rest. Hard-coded values keep the
+// MVP simple; a custom builder can be added later.
 //
 module Preset {
 
@@ -47,10 +48,16 @@ module Preset {
         }
     }
 
-    function appendSlowReps(phases as Lang.Array<Phase>, holdSec as Lang.Number, restSec as Lang.Number, reps as Lang.Number) as Void {
+    // A slow set: `reps` holds with a relax between them, then the break.
+    // The break follows the last hold directly and takes the place of its relax.
+    function appendSlowSet(phases as Lang.Array<Phase>, holdSec as Lang.Number, relaxSec as Lang.Number, reps as Lang.Number, breakSec as Lang.Number) as Void {
         for (var i = 0; i < reps; i++) {
             phases.add(new Phase(PHASE_SQUEEZE, holdSec));
-            phases.add(new Phase(PHASE_RELAX, restSec));
+            if (i < reps - 1) {
+                phases.add(new Phase(PHASE_RELAX, relaxSec));
+            } else {
+                phases.add(new Phase(PHASE_REST, breakSec));
+            }
         }
     }
 
@@ -65,41 +72,46 @@ module Preset {
         return new Phase(PHASE_READY, 3);
     }
 
-    // Beginner: 3s hold / 6s rest x 10, 15s break, fast 1s/1s x 10  (128 s, ~2 min)
+    // Beginner: 3s hold / 6s relax x 10, 15s break, fast 1s/1s x 10  (122 s, ~2 min)
     function beginner() as PresetDef {
         var p = [] as Lang.Array<Phase>;
         p.add(readyPhase());
-        appendSlowReps(p, 3, 6, 10);
-        p.add(new Phase(PHASE_REST, 15));
+        appendSlowSet(p, 3, 6, 10, 15);
         appendFastReps(p, 10);
         return new PresetDef(Rez.Strings.PresetBeginner, p);
     }
 
-    // Intermediate: 6s/6s x 10 (2 sets, 30s break after each) + fast 1s/1s x 10  (323 s, ~5 min)
+    // Intermediate: 6s/6s x 10 (2 sets, 30s break after each) + fast 1s/1s x 10  (311 s, ~5 min)
     function intermediate() as PresetDef {
         var p = [] as Lang.Array<Phase>;
         p.add(readyPhase());
-        appendSlowReps(p, 6, 6, 10);
-        p.add(new Phase(PHASE_REST, 30));
-        appendSlowReps(p, 6, 6, 10);
-        p.add(new Phase(PHASE_REST, 30));
+        appendSlowSet(p, 6, 6, 10, 30);
+        appendSlowSet(p, 6, 6, 10, 30);
         appendFastReps(p, 10);
         return new PresetDef(Rez.Strings.PresetIntermediate, p);
     }
 
-    // Advanced: 10s/10s x 10 (3 sets, 30s break after each) + fast 1s/1s x 15  (723 s, ~12 min)
+    // Advanced: 10s/10s x 10 (2 sets, 30s break after each) + fast 1s/1s x 15  (473 s, ~8 min)
     function advanced() as PresetDef {
         var p = [] as Lang.Array<Phase>;
         p.add(readyPhase());
-        for (var s = 0; s < 3; s++) {
-            appendSlowReps(p, 10, 10, 10);
-            p.add(new Phase(PHASE_REST, 30));
-        }
+        appendSlowSet(p, 10, 10, 10, 30);
+        appendSlowSet(p, 10, 10, 10, 30);
         appendFastReps(p, 15);
         return new PresetDef(Rez.Strings.PresetAdvanced, p);
     }
 
+    // Intense: short but with the longest holds and the shortest break.
+    // 10s/10s x 8, 10s break, fast 1s/1s x 10  (183 s, ~3 min)
+    function intense() as PresetDef {
+        var p = [] as Lang.Array<Phase>;
+        p.add(readyPhase());
+        appendSlowSet(p, 10, 10, 8, 10);
+        appendFastReps(p, 10);
+        return new PresetDef(Rez.Strings.PresetIntense, p);
+    }
+
     function all() as Lang.Array<PresetDef> {
-        return [ beginner(), intermediate(), advanced() ];
+        return [ beginner(), intermediate(), advanced(), intense() ];
     }
 }

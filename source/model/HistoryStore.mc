@@ -8,13 +8,20 @@ using Toybox.Time;
 // Each entry: { "ts" => epoch_seconds, "name" => preset_name, "dur" => seconds }
 // Newest first. Capped at MAX_ENTRIES to keep storage small.
 //
+// The number of workouts ever completed is kept separately under "total",
+// since the log forgets entries past the cap. clear() resets both.
+//
 module HistoryStore {
 
     const KEY = "history";
+    const TOTAL_KEY = "total";
     const MAX_ENTRIES = 50;
 
     function record(presetName as Lang.String, durationSec as Lang.Number) as Void {
         var entries = all();
+        // Read before the log is written: without a stored count, total()
+        // falls back to the size of the log.
+        var count = total() + 1;
         var entry = {
             "ts"   => Time.now().value(),
             "name" => presetName,
@@ -25,6 +32,17 @@ module HistoryStore {
             updated.add(entries[i]);
         }
         Application.Storage.setValue(KEY, updated as Lang.Array<Application.Storage.ValueType>);
+        Application.Storage.setValue(TOTAL_KEY, count);
+    }
+
+    // Workouts completed since the history was last cleared. Installs from
+    // before the count existed start from the size of the log.
+    function total() as Lang.Number {
+        var v = Application.Storage.getValue(TOTAL_KEY);
+        if (v instanceof Lang.Number && (v as Lang.Number) >= 0) {
+            return v as Lang.Number;
+        }
+        return all().size();
     }
 
     // Entries with the wrong shape are skipped rather than handed to the
@@ -52,5 +70,6 @@ module HistoryStore {
 
     function clear() as Void {
         Application.Storage.deleteValue(KEY);
+        Application.Storage.deleteValue(TOTAL_KEY);
     }
 }

@@ -9,14 +9,15 @@ module PresetTest {
 
     (:test)
     function totalDurations(logger as Test.Logger) as Lang.Boolean {
-        Test.assertEqual(Preset.beginner().totalDuration(), 128);
-        Test.assertEqual(Preset.intermediate().totalDuration(), 323);
-        Test.assertEqual(Preset.advanced().totalDuration(), 723);
+        Test.assertEqual(Preset.beginner().totalDuration(), 122);
+        Test.assertEqual(Preset.intermediate().totalDuration(), 311);
+        Test.assertEqual(Preset.advanced().totalDuration(), 473);
+        Test.assertEqual(Preset.intense().totalDuration(), 183);
         return true;
     }
 
-    // Every preset opens with the silent countdown, then alternates
-    // squeeze and relax, with rests only directly after a relax.
+    // Every preset opens with the silent countdown, then follows each
+    // squeeze with either a relax or a rest, never both.
     (:test)
     function phaseOrder(logger as Test.Logger) as Lang.Boolean {
         var presets = Preset.all();
@@ -34,21 +35,22 @@ module PresetTest {
                     Test.assertEqual(prev, Preset.PHASE_SQUEEZE);
                 } else {
                     Test.assertEqual(type, Preset.PHASE_REST);
-                    Test.assertEqual(prev, Preset.PHASE_RELAX);
+                    Test.assertEqual(prev, Preset.PHASE_SQUEEZE);
                 }
             }
         }
         return true;
     }
 
-    // Rest >= hold: each relax lasts at least as long as its squeeze.
+    // Rest >= hold: each relax or rest lasts at least as long as the
+    // squeeze before it.
     (:test)
     function restAtLeastHold(logger as Test.Logger) as Lang.Boolean {
         var presets = Preset.all();
         for (var p = 0; p < presets.size(); p++) {
             var phases = presets[p].phases;
             for (var i = 1; i < phases.size(); i++) {
-                if (phases[i].type == Preset.PHASE_RELAX) {
+                if (phases[i].type == Preset.PHASE_RELAX || phases[i].type == Preset.PHASE_REST) {
                     Test.assert(phases[i].duration >= phases[i - 1].duration);
                 }
             }

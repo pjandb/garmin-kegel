@@ -6,22 +6,25 @@ A discreet, vibration-only Kegel (pelvic floor) exercise app for Garmin watches,
 
 ## Features
 
-- 3 evidence-based presets (Beginner / Intermediate / Advanced) following standard PFMT structure (slow endurance + fast power contractions, rest ≥ hold)
+- 4 presets (Beginner / Intermediate / Advanced / Intense) following the standard PFMT structure (slow endurance + fast power contractions, rest ≥ hold)
 - Vibration-only cues with distinct patterns per phase — no tones, screen can sleep mid-session
 - Live workout view: large countdown, color-coded phase label, outer progress ring showing elapsed time
+- Vibration strength setting (Low / Medium / High) in the main menu
 - Pause / resume with the select button; Back asks before stopping
 - In-app history of completed sessions (capped at the 50 most recent), with a "Clear history" row
+- The completion screen shows how many workouts you have done in total (clearing the history resets the count)
 - Up to 10 daily reminders. When one is due and the app is closed, the watch shows its "open app?" prompt
 
 ## Preset details
 
 | Preset | Slow phase | Break before fast phase | Fast phase | Duration |
 |---|---|---|---|---|
-| Beginner | 3s hold / 6s rest × 10 | 15s | 1s / 1s × 10 | 2:08 (~2 min) |
-| Intermediate | 6s / 6s × 10, 2 sets with a 30s break between | 30s | 1s / 1s × 10 | 5:23 (~5 min) |
-| Advanced | 10s / 10s × 10, 3 sets with 30s breaks between | 30s | 1s / 1s × 15 | 12:03 (~12 min) |
+| Beginner | 3s hold / 6s relax × 10 | 15s | 1s / 1s × 10 | 2:02 (~2 min) |
+| Intermediate | 6s / 6s × 10, 2 sets with a 30s break between | 30s | 1s / 1s × 10 | 5:11 (~5 min) |
+| Advanced | 10s / 10s × 10, 2 sets with a 30s break between | 30s | 1s / 1s × 15 | 7:53 (~8 min) |
+| Intense | 10s / 10s × 8 | 10s | 1s / 1s × 10 | 3:03 (~3 min) |
 
-Durations include the 3-second silent countdown at the start.
+Durations include the 3-second silent countdown at the start. The last hold of a slow set goes straight into the break: there is no relax phase before a break.
 
 ## Vibration patterns
 
@@ -31,6 +34,18 @@ Durations include the 3-second silent countdown at the start.
 - **Workout complete** — triple pulse
 - **Ready countdown** — silent
 - **Resume after a pause** — the cue of the phase being resumed is repeated
+
+### Strength
+
+The **Vibration** row in the main menu shows the current strength. Selecting it steps Low → Medium → High → Low and plays a sample squeeze cue at the new strength. Medium is the default. The setting changes how hard the motor is driven, not the patterns:
+
+| Level | Squeeze / break / complete | Relax |
+|---|---|---|
+| Low | 40% | 30% |
+| Medium | 75% | 50% |
+| High | 100% | 70% |
+
+The watch's own vibration setting still applies: if vibration is turned off in the system settings, the app stays silent.
 
 ---
 
@@ -92,7 +107,7 @@ The Connect IQ Simulator launches and loads the app. Vibration is shown as on-sc
 
 ### Run the unit tests
 
-`source/tests/` holds `(:test)` functions for the presets, the workout engine and the reminder scheduler. Use the Test Explorer in VS Code, or from the command line with the simulator running:
+`source/tests/` holds `(:test)` functions for the presets, the workout engine, the reminder scheduler and the vibration levels. Use the Test Explorer in VS Code, or from the command line with the simulator running:
 
 ```bash
 monkeyc -f monkey.jungle -d fr57042mm -o bin/garmin-kegel-test.prg -y <path/to/developer_key.der> -w --unit-test
@@ -125,7 +140,8 @@ source/
   ReminderService.mc      # background service: shows the reminder prompt
   model/
     Preset.mc             # PHASE_* enum, presets, phase builder
-    WorkoutEngine.mc      # state machine, wall-clock timing, vibration
+    WorkoutEngine.mc      # state machine, wall-clock timing, fires the cues
+    Haptics.mc            # vibration patterns and strength setting
     HistoryStore.mc       # Application.Storage wrapper
     RemindersStore.mc     # Application.Storage wrapper
     ReminderScheduler.mc  # registers the next reminder's background event

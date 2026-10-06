@@ -6,11 +6,18 @@
     <string id="MenuStart">Start workout</string>
     <string id="MenuHistory">History</string>
     <string id="MenuAbout">About</string>
+    <string id="MenuVibration">Vibration</string>
+
+    <!-- Vibration strength -->
+    <string id="LevelLow">Low</string>
+    <string id="LevelMedium">Medium</string>
+    <string id="LevelHigh">High</string>
 
     <!-- Presets -->
     <string id="PresetBeginner">Beginner</string>
     <string id="PresetIntermediate">Intermediate</string>
     <string id="PresetAdvanced">Advanced</string>
+    <string id="PresetIntense">Intense</string>
 
     <!-- Workout phases -->
     <string id="PhaseSqueeze">SQUEEZE</string>
@@ -20,6 +27,8 @@
 
     <!-- Completion -->
     <string id="WorkoutComplete">Done!</string>
+    <string id="TotalOne">1 workout in total</string>
+    <string id="TotalMany">$1$ workouts in total</string>
     <string id="WorkoutPaused">PAUSED</string>
     <string id="WorkoutStopPrompt">Stop workout?</string>
 

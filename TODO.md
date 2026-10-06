@@ -2,7 +2,7 @@
 
 What is left after the sweep on branch `feat/todo-sweep` (2026-10-06), which worked through the earlier review findings.
 
-State of verification: the project compiles at strict type-check level with zero warnings on SDK 9.2.0 for `fr57042mm`, the 12 unit tests pass in the simulator, and the app starts in the simulator without error output. No screen has been driven by hand in the simulator, and nothing has run on a watch. Items marked **verify** are new or changed behavior that only a manual run can settle.
+State of verification: the project compiles at strict type-check level with zero warnings on SDK 9.2.0 for `fr57042mm`, the 15 unit tests pass in the simulator, and the app starts in the simulator without error output. No screen has been driven by hand in the simulator, and nothing has run on a watch. Items marked **verify** are new or changed behavior that only a manual run can settle.
 
 ## Needs a manual run
 
@@ -24,7 +24,7 @@ A hide/show cycle no longer restarts the workout: `onHide` pauses, `onShow` resu
 ### 3. Long sessions may be cut off by the system
 `source/model/WorkoutEngine.mc`
 
-Unchanged. The design relies on the app staying in the foreground with the screen asleep for up to 12 minutes. Some Garmin devices return to the watch face after a period without input unless an activity is recording. **verify** by running Advanced on the watch without touching it.
+Unchanged. The design relies on the app staying in the foreground with the screen asleep for up to 8 minutes. Some Garmin devices return to the watch face after a period without input unless an activity is recording. **verify** by running Advanced on the watch without touching it.
 
 If it does time out, an `ActivityRecording` session is the usual way to keep an app alive. It was not added speculatively because it needs another permission and makes sessions show up in Garmin Connect.
 
@@ -40,12 +40,20 @@ Back during a workout pushes a `WatchUi.Confirmation`. On "yes", `onResponse` ab
 - Select pauses the workout. **verify** that a screen tap also maps to select on the FR570.
 
 ### 6. Drawing
-- About and completion screens are laid out from `dc.getFontHeight()`. **verify** line spacing on the 390 x 390 screen.
+- About and completion screens are laid out from `dc.getFontHeight()`. **verify** line spacing on the 390 x 390 screen. The completion screen now has three lines (Done!, preset name, "N workouts in total"); **verify** the last one fits the width.
 - The progress arc's end angle is now normalised to 0..359 and a full ring is drawn as a circle. **verify** it fills clockwise from 12 o'clock through the whole session.
 - 12-hour watches show times as "9:05 PM". **verify** the reminder and history rows fit.
 
 ### 7. Cue timing on device
 The engine now derives phases from elapsed time, so late callbacks no longer lengthen a session. **verify** that the 1-second fast reps feel evenly spaced on the watch; a callback more than about 100 ms early or late shifts a single cue.
+
+### 8. Vibration strength levels
+`source/model/Haptics.mc`, `source/views/MainMenuDelegate.mc`
+
+The main menu's Vibration row cycles Low / Medium / High and the level sets the duty cycle of every cue (40/30, 75/50, 100/70 for strong/relax pulses). **verify** on the watch:
+- That the three levels feel different. The duty cycle is a request to the motor; if the FR570 does not resolve it finely, widen or drop a level.
+- That Low is still noticeable, the relax cue (30) in particular. If it is not felt, raise the low values in `Haptics.duty()`.
+- That the row's sub-label redraws after each press and the sample cue plays.
 
 ## Device support
 
