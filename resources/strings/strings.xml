@@ -20,10 +20,13 @@
 
     <!-- Completion -->
     <string id="WorkoutComplete">Done!</string>
-    <string id="WorkoutAbandoned">Stopped</string>
+    <string id="WorkoutPaused">PAUSED</string>
+    <string id="WorkoutStopPrompt">Stop workout?</string>
 
     <!-- History -->
     <string id="HistoryEmpty">No sessions yet</string>
+    <string id="HistoryClear">Clear history</string>
+    <string id="HistoryClearPrompt">Clear history?</string>
 
     <!-- Reminders -->
     <string id="MenuReminders">Reminders</string>
@@ -34,6 +37,14 @@
     <string id="ReminderDelete">Delete</string>
     <string id="ReminderHour">Hour</string>
     <string id="ReminderMinute">Minute</string>
+    <string id="ReminderExists">Time already set</string>
+    <string id="ReminderPrompt" scope="background">Time for a session</string>
     <string id="LabelOn">On</string>
     <string id="LabelOff">Off</string>
+    <string id="LabelAm">AM</string>
+    <string id="LabelPm">PM</string>
+
+    <!-- About -->
+    <string id="AboutTagline1">Discreet pelvic floor</string>
+    <string id="AboutTagline2">training</string>
 </strings>

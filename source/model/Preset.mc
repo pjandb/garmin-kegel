@@ -20,25 +20,25 @@ module Preset {
     }
 
     class Phase {
-        var type;     // one of PHASE_*
-        var duration; // seconds
+        var type as Lang.Number;     // one of PHASE_*
+        var duration as Lang.Number; // seconds
 
-        function initialize(t, d) {
+        function initialize(t as Lang.Number, d as Lang.Number) {
             type = t;
             duration = d;
         }
     }
 
     class PresetDef {
-        var nameId; // resource id (Rez.Strings.*)
-        var phases; // Array of Phase
+        var nameId as Lang.ResourceId; // Rez.Strings.*
+        var phases as Lang.Array<Phase>;
 
-        function initialize(n, p) {
+        function initialize(n as Lang.ResourceId, p as Lang.Array<Phase>) {
             nameId = n;
             phases = p;
         }
 
-        function totalDuration() {
+        function totalDuration() as Lang.Number {
             var sum = 0;
             for (var i = 0; i < phases.size(); i++) {
                 sum += phases[i].duration;
@@ -47,27 +47,27 @@ module Preset {
         }
     }
 
-    function appendSlowReps(phases, holdSec, restSec, reps) {
+    function appendSlowReps(phases as Lang.Array<Phase>, holdSec as Lang.Number, restSec as Lang.Number, reps as Lang.Number) as Void {
         for (var i = 0; i < reps; i++) {
             phases.add(new Phase(PHASE_SQUEEZE, holdSec));
             phases.add(new Phase(PHASE_RELAX, restSec));
         }
     }
 
-    function appendFastReps(phases, reps) {
+    function appendFastReps(phases as Lang.Array<Phase>, reps as Lang.Number) as Void {
         for (var i = 0; i < reps; i++) {
             phases.add(new Phase(PHASE_SQUEEZE, 1));
             phases.add(new Phase(PHASE_RELAX, 1));
         }
     }
 
-    function readyPhase() {
+    function readyPhase() as Phase {
         return new Phase(PHASE_READY, 3);
     }
 
-    // Beginner: 3s hold / 6s rest x 10 + fast 1s/1s x 10  (~2 min)
-    function beginner() {
-        var p = [];
+    // Beginner: 3s hold / 6s rest x 10, 15s break, fast 1s/1s x 10  (128 s, ~2 min)
+    function beginner() as PresetDef {
+        var p = [] as Lang.Array<Phase>;
         p.add(readyPhase());
         appendSlowReps(p, 3, 6, 10);
         p.add(new Phase(PHASE_REST, 15));
@@ -75,9 +75,9 @@ module Preset {
         return new PresetDef(Rez.Strings.PresetBeginner, p);
     }
 
-    // Intermediate: 6s/6s x 10 (2 sets, 30s break) + fast 1s/1s x 10  (~5 min)
-    function intermediate() {
-        var p = [];
+    // Intermediate: 6s/6s x 10 (2 sets, 30s break after each) + fast 1s/1s x 10  (323 s, ~5 min)
+    function intermediate() as PresetDef {
+        var p = [] as Lang.Array<Phase>;
         p.add(readyPhase());
         appendSlowReps(p, 6, 6, 10);
         p.add(new Phase(PHASE_REST, 30));
@@ -87,9 +87,9 @@ module Preset {
         return new PresetDef(Rez.Strings.PresetIntermediate, p);
     }
 
-    // Advanced: 10s/10s x 10 (3 sets, 30s break) + fast 1s/1s x 15  (~11 min)
-    function advanced() {
-        var p = [];
+    // Advanced: 10s/10s x 10 (3 sets, 30s break after each) + fast 1s/1s x 15  (723 s, ~12 min)
+    function advanced() as PresetDef {
+        var p = [] as Lang.Array<Phase>;
         p.add(readyPhase());
         for (var s = 0; s < 3; s++) {
             appendSlowReps(p, 10, 10, 10);
@@ -99,7 +99,7 @@ module Preset {
         return new PresetDef(Rez.Strings.PresetAdvanced, p);
     }
 
-    function all() {
+    function all() as Lang.Array<PresetDef> {
         return [ beginner(), intermediate(), advanced() ];
     }
 }

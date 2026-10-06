@@ -6,7 +6,7 @@ class MainMenuDelegate extends WatchUi.Menu2InputDelegate {
         Menu2InputDelegate.initialize();
     }
 
-    function onSelect(item) {
+    function onSelect(item as WatchUi.MenuItem) as Void {
         var id = item.getId();
         if (id == :start) {
             WatchUi.pushView(
@@ -15,9 +15,10 @@ class MainMenuDelegate extends WatchUi.Menu2InputDelegate {
                 WatchUi.SLIDE_LEFT
             );
         } else if (id == :history) {
+            var historyView = new HistoryView();
             WatchUi.pushView(
-                new HistoryView(),
-                new HistoryDelegate(),
+                historyView,
+                new HistoryDelegate(historyView),
                 WatchUi.SLIDE_LEFT
             );
         } else if (id == :reminders) {

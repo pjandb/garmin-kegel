@@ -6,12 +6,11 @@ class PresetSelectDelegate extends WatchUi.Menu2InputDelegate {
         Menu2InputDelegate.initialize();
     }
 
-    function onSelect(item) {
-        var presetDef = item.getId();
-        var view = new WorkoutView(presetDef);
+    function onSelect(item as WatchUi.MenuItem) as Void {
+        var view = new WorkoutView(item.getId() as Preset.PresetDef);
         WatchUi.pushView(
             view,
-            new WorkoutDelegate(view.engine),
+            new WorkoutDelegate(view),
             WatchUi.SLIDE_LEFT
         );
     }

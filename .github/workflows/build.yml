@@ -1,0 +1,18 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # Compiles with --unit-test (monkey.jungle pins strict type checking)
+      # and runs the (:test) functions in a headless simulator. The image
+      # bundles the SDK and device files and signs with a throwaway key.
+      - uses: matco/action-connectiq-tester@v1
+        with:
+          device: fr57042mm

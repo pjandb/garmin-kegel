@@ -1,43 +1,41 @@
-using Toybox.WatchUi;
 using Toybox.Lang;
+using Toybox.WatchUi;
 
 //
-// Scrollable list of hours 00..23. On select, updates the reminder's hour
-// in storage and switches to MinutePickerView. Back returns to the editor.
+// Scrollable list of hours 00..23, opened on the given hour. On select,
+// switches to MinutePickerView and hands it the chosen hour; nothing is
+// written to storage until a minute is picked. Back discards the change.
 //
 class HourPickerView extends WatchUi.Menu2 {
 
-    function initialize() {
-        Menu2.initialize({ :title => WatchUi.loadResource(Rez.Strings.ReminderHour) });
+    function initialize(hour as Lang.Number) {
+        Menu2.initialize({ :title => WatchUi.loadResource(Rez.Strings.ReminderHour) as Lang.String });
         for (var h = 0; h < 24; h++) {
             addItem(new WatchUi.MenuItem(
-                h.format("%02d"),
+                Format.hourLabel(h),
                 null, h, null
             ));
         }
+        setFocus(hour);
     }
 }
 
 class HourPickerDelegate extends WatchUi.Menu2InputDelegate {
 
-    var index;
+    hidden var index as Lang.Number;  // reminder being edited, or RemindersStore.NEW
+    hidden var minute as Lang.Number; // minute to open the next list on
 
-    function initialize(idx) {
+    function initialize(idx as Lang.Number, currentMinute as Lang.Number) {
         Menu2InputDelegate.initialize();
         index = idx;
+        minute = currentMinute;
     }
 
-    function onSelect(item) {
-        var hour = item.getId();
-        var list = RemindersStore.all();
-        if (index < 0 || index >= list.size()) {
-            return;
-        }
-        var r = list[index];
-        RemindersStore.update(index, hour, r["m"], r["on"]);
+    function onSelect(item as WatchUi.MenuItem) as Void {
+        var hour = item.getId() as Lang.Number;
         WatchUi.switchToView(
-            new MinutePickerView(),
-            new MinutePickerDelegate(index),
+            new MinutePickerView(minute),
+            new MinutePickerDelegate(index, hour),
             WatchUi.SLIDE_LEFT
         );
     }

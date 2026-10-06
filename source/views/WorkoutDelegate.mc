@@ -1,23 +1,53 @@
+using Toybox.Lang;
 using Toybox.WatchUi;
 
 //
 // Input handling for the active workout.
-// Back -> abandon engine and pop the view back to preset select.
+// Select -> pause / resume.
+// Back   -> ask before stopping. The workout is suspended while the prompt
+//           is up (WorkoutView.onHide) and carries on if the answer is no.
 //
 class WorkoutDelegate extends WatchUi.BehaviorDelegate {
 
-    var engine;
+    hidden var view as WorkoutView;
 
-    function initialize(eng) {
+    function initialize(ownerView as WorkoutView) {
         BehaviorDelegate.initialize();
+        view = ownerView;
+    }
+
+    function onSelect() as Lang.Boolean {
+        view.togglePause();
+        return true;
+    }
+
+    function onBack() as Lang.Boolean {
+        WatchUi.pushView(
+            new WatchUi.Confirmation(WatchUi.loadResource(Rez.Strings.WorkoutStopPrompt) as Lang.String),
+            new StopWorkoutDelegate(view.engine),
+            WatchUi.SLIDE_IMMEDIATE
+        );
+        return true;
+    }
+}
+
+class StopWorkoutDelegate extends WatchUi.ConfirmationDelegate {
+
+    hidden var engine as WorkoutEngine;
+
+    function initialize(eng as WorkoutEngine) {
+        ConfirmationDelegate.initialize();
         engine = eng;
     }
 
-    function onBack() {
-        if (engine != null) {
+    function onResponse(response as WatchUi.Confirm) as Lang.Boolean {
+        if (response == WatchUi.CONFIRM_YES) {
+            // Abandon first: the workout view may be shown for an instant
+            // as the prompt closes, and must not resume and buzz.
             engine.abandon();
+            // The prompt pops itself; this pops the workout view under it.
+            WatchUi.popView(WatchUi.SLIDE_RIGHT);
         }
-        WatchUi.popView(WatchUi.SLIDE_RIGHT);
         return true;
     }
 }
