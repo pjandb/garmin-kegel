@@ -44,8 +44,8 @@
     <string id="ReminderTime">Time</string>
     <string id="ReminderEnabled">Enabled</string>
     <string id="ReminderDelete">Delete</string>
-    <string id="ReminderHour">Hour</string>
-    <string id="ReminderMinute">Minute</string>
+    <string id="ReminderHour">Set Hours</string>
+    <string id="ReminderMinute">Set Minutes</string>
     <string id="ReminderExists">Time already set</string>
     <string id="ReminderPrompt" scope="background">Time for a session</string>
     <string id="LabelOn">On</string>

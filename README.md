@@ -107,7 +107,7 @@ The Connect IQ Simulator launches and loads the app. Vibration is shown as on-sc
 
 ### Run the unit tests
 
-`source/tests/` holds `(:test)` functions for the presets, the workout engine, the reminder scheduler and the vibration levels. Use the Test Explorer in VS Code, or from the command line with the simulator running:
+`source/tests/` holds `(:test)` functions for the presets, the workout engine, the reminder scheduler, the vibration levels and the time picker. Use the Test Explorer in VS Code, or from the command line with the simulator running:
 
 ```bash
 monkeyc -f monkey.jungle -d fr57042mm -o bin/garmin-kegel-test.prg -y <path/to/developer_key.der> -w --unit-test
@@ -153,8 +153,7 @@ source/
     HistoryView/Delegate      # past sessions list
     RemindersView/Delegate    # reminders list
     ReminderEditView          # time / enabled / delete for one reminder
-    HourPickerView            # time entry, step 1
-    MinutePickerView          # time entry, step 2 (5-minute steps)
+    TimePickerView            # time entry (24-hour, 5-minute steps), styled after the watch's alarm time screen
     AboutView                 # static info screen
     Format.mc                 # shared time / duration formatting
   tests/                      # (:test) unit tests

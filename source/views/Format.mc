@@ -18,14 +18,6 @@ module Format {
         return hour12(hour).toString() + ":" + minute.format("%02d") + " " + meridiem(hour);
     }
 
-    // Hour picker row: "21", or "9 PM" on a 12-hour watch.
-    function hourLabel(hour as Lang.Number) as Lang.String {
-        if (System.getDeviceSettings().is24Hour) {
-            return hour.format("%02d");
-        }
-        return hour12(hour).toString() + " " + meridiem(hour);
-    }
-
     // "May 29  10:30". The year is added when it is not the current one.
     function dateTime(epochSec as Lang.Number) as Lang.String {
         var info = Gregorian.info(new Time.Moment(epochSec), Time.FORMAT_MEDIUM);

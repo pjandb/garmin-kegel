@@ -2,7 +2,7 @@
 
 What is left after the sweep on branch `feat/todo-sweep` (2026-10-06), which worked through the earlier review findings.
 
-State of verification: the project compiles at strict type-check level with zero warnings on SDK 9.2.0 for `fr57042mm`, the 15 unit tests pass in the simulator, and the app starts in the simulator without error output. No screen has been driven by hand in the simulator, and nothing has run on a watch. Items marked **verify** are new or changed behavior that only a manual run can settle.
+State of verification: the project compiles at strict type-check level with zero warnings on SDK 9.2.0 for `fr57042mm`, the 17 unit tests pass in the simulator, and the app starts in the simulator without error output. No screen has been driven by hand in the simulator, and nothing has run on a watch. Items marked **verify** are new or changed behavior that only a manual run can settle.
 
 ## Needs a manual run
 
@@ -34,7 +34,7 @@ If it does time out, an `ActivityRecording` session is the usual way to keep an 
 Back during a workout pushes a `WatchUi.Confirmation`. On "yes", `onResponse` abandons the engine and calls `popView` once, expecting the prompt to pop itself and that call to remove the workout view. **verify** that this lands on the preset list, not on a dead workout screen or the main menu.
 
 ### 5. Menu behavior
-- Pickers call `setFocus()` on the current hour/minute. **verify** the list opens scrolled to it.
+- Time entry is custom-drawn (`source/views/TimePickerView.mc`), modelled on a photo of the watch's alarm time screen. Only the stepping is unit-tested, and the view opens in the simulator without error output; its look and input have not been checked by the developer tooling. **verify** in the simulator and on the watch: the layout matches the alarm screen (title, time centred, line under the active part, neighbours above and below, green check at the start button); up / swipe down / tap above goes to the value shown above and down / swipe up / tap below to the one below; start or a tap on the time moves from hour to minute and then saves; back steps from minute to hour, then discards. There is no hold-to-repeat, which is why minutes move in 5-minute steps. The picker is always 24-hour while the reminder list follows the watch setting ("9:05 PM").
 - `RemindersView` uses `updateItem` and `ReminderEditView` uses `setSubLabel` instead of rebuilding, to keep the scroll position. **verify** rows redraw after an edit or toggle and the list does not jump.
 - A duplicate time on edit is rejected with a toast where `WatchUi.showToast` exists. **verify** the toast shows.
 - Select pauses the workout. **verify** that a screen tap also maps to select on the FR570.

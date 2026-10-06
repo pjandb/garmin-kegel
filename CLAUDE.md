@@ -45,7 +45,7 @@ source/model/               no UI imports
   RemindersStore.mc         Application.Storage wrapper, key "reminders"
   ReminderScheduler.mc      registers the next reminder as a Background temporal event
 source/views/               one View + Delegate per screen, plus Format.mc (shared text formatting)
-source/tests/               (:test) unit tests for Preset, WorkoutEngine, ReminderScheduler, Haptics
+source/tests/               (:test) unit tests for Preset, WorkoutEngine, ReminderScheduler, Haptics, TimePicker
 resources/strings/          all user-facing strings (Rez.Strings.*)
 ```
 
@@ -55,13 +55,13 @@ Navigation is a view stack driven by `WatchUi.pushView` / `popView` / `switchToV
 MainMenu ─ Start ────── PresetSelect ─ Workout ─(switchTo)─ WorkoutComplete
          │                             └ Confirmation (stop?)
          ├ History ──── Confirmation (clear?)
-         ├ Reminders ─┬ ReminderEdit ─ HourPicker ─(switchTo)─ MinutePicker
-         │            └ (add) ──────── HourPicker ─(switchTo)─ MinutePicker
+         ├ Reminders ─┬ ReminderEdit ─ TimePicker
+         │            └ (add) ──────── TimePicker
          ├ Vibration   (no screen: the row cycles Low / Medium / High in place)
          └ About
 ```
 
-Every list screen is a `WatchUi.Menu2` subclass paired with a `Menu2InputDelegate`. Custom-drawn screens (Workout, WorkoutComplete, About) extend `WatchUi.View` and size everything from `dc.getWidth()` / `dc.getHeight()`; there are no XML layouts. Some screens keep the delegate in the same file as the view (About, WorkoutComplete, ReminderEdit, Hour/MinutePicker); others use a separate `*Delegate.mc`. Confirmation delegates live in the file of the delegate that pushes them.
+Every list screen is a `WatchUi.Menu2` subclass paired with a `Menu2InputDelegate`. Custom-drawn screens (Workout, WorkoutComplete, About, TimePicker) extend `WatchUi.View` and size everything from `dc.getWidth()` / `dc.getHeight()`; there are no XML layouts. Some screens keep the delegate in the same file as the view (About, WorkoutComplete, ReminderEdit, TimePicker); others use a separate `*Delegate.mc`. Confirmation delegates live in the file of the delegate that pushes them.
 
 ### Workout
 
@@ -85,7 +85,7 @@ Every list screen is a `WatchUi.Menu2` subclass paired with a `Menu2InputDelegat
 
 `RemindersStore.all()` drops entries that do not match the shape above and writes the cleaned list back. This self-heals data corrupted by an earlier bug on real devices; keep it. `HistoryStore.all()` skips malformed entries the same way.
 
-Reminder writes are atomic per user action: the hour is carried in memory from `HourPickerDelegate` to `MinutePickerDelegate`, and storage is written once when the minute is picked (add or `setTime`). Do not write from the hour picker.
+Reminder writes are atomic per user action: `TimePickerView` holds the hour and minute in memory, and storage is written once when the minute is confirmed (add or `setTime`). Do not write when the hour is confirmed.
 
 ### Reminders
 
@@ -102,7 +102,7 @@ Each of these cost at least one fix PR (see `git log`).
 - **Annotate everything.** The build is strict: every parameter, return and member needs a type. `loadResource` results need `as Lang.String`; values read out of a stored `Dictionary` need `as Lang.Number` etc.; arrays passed to `Storage.setValue` need `as Lang.Array<Application.Storage.ValueType>`.
 - **Narrow `Storage.getValue`.** It returns a union. Use `instanceof` then `as` before indexing, as in `RemindersStore.all()`.
 - **Overrides must match the parent's declared return type exactly**, including nullability (`Object?`, `Drawable?`).
-- **Do not use `WatchUi.Picker`.** It was tried for time entry and reverted: the minute column rendered wrongly on the FR570, and `onAccept(values)` includes one entry per pattern item (separators too), which led to a Drawable being stored as the minute. Time entry is two Menu2 lists (hour, then minute in 5-minute steps).
+- **Do not use `WatchUi.Picker`.** It was tried twice for time entry. On the FR570 it shows one column at a time, with the title slot near the top and the column slot fixed in the lower half. The system paints after `onUpdate` returns and clips each column's drawable to its slot, so an app cannot move either. It also counts every pattern entry, the ":" separator included, in both `:defaults` and the values passed to `onAccept`; the first attempt stored a Drawable as the minute that way. Time entry is the custom-drawn `TimePickerView`.
 - **Refreshing a Menu2:** do it from both `initialize` and `onShow`, and do not call `Menu2.onShow()` as a super-call. Avoid rebuilding when nothing changed, since a rebuild likely resets the scroll position: fixed rows keep their `MenuItem` and call `setSubLabel` (`ReminderEditView.refresh()`); lists compare a signature and use `updateItem` when the row count is unchanged (`RemindersView.rebuild()`). A full rebuild clears with `while (deleteItem(0) != null) {}`. After an in-place change, follow with `WatchUi.requestUpdate()`.
 - **`ConfirmationDelegate.onResponse`:** the prompt pops itself. One extra `WatchUi.popView` inside `onResponse` is meant to pop the view under it (the stop-workout flow relies on this; unverified on device).
 - **Menu item ids** are symbols for fixed rows (`:start`, `:vibration`, `:add`, `:empty`, `:clear`), integers for indexed rows, and the `PresetDef` object itself in PresetSelect.
@@ -111,7 +111,8 @@ Each of these cost at least one fix PR (see `git log`).
 ## Conventions
 
 - Strings go in `resources/strings/strings.xml` and load via `WatchUi.loadResource(Rez.Strings.X)`. Unit suffixes in `Format.mc` (`s`, `m`, `min`) are the exception.
-- Clock times and durations are formatted through `Format.mc`, which follows the watch's 12/24-hour setting.
+- Clock times and durations are formatted through `Format.mc`, which follows the watch's 12/24-hour setting. The time picker is the exception: fixed 24-hour.
+- `TimePickerView` copies the look of the watch's own alarm time screen (title under the menu-title glow, time in the middle, line under the part being set, neighbouring values above and below, green check at the start button). Keep it close to that when changing it.
 - Each file opens with a `//`-framed block comment describing the screen or module. Update it when behavior changes.
 - 4-space indent, `using` imports, fully typed.
 - Stores are `module`s with free functions, not classes.

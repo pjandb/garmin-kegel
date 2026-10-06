@@ -3,7 +3,7 @@ using Toybox.WatchUi;
 
 class RemindersDelegate extends WatchUi.Menu2InputDelegate {
 
-    // A new reminder's pickers open at 09:00.
+    // A new reminder's picker opens at 09:00.
     const DEFAULT_HOUR = 9;
     const DEFAULT_MINUTE = 0;
 
@@ -14,9 +14,10 @@ class RemindersDelegate extends WatchUi.Menu2InputDelegate {
     function onSelect(item as WatchUi.MenuItem) as Void {
         var id = item.getId();
         if (id == :add) {
+            var picker = new TimePickerView(DEFAULT_HOUR, DEFAULT_MINUTE);
             WatchUi.pushView(
-                new HourPickerView(DEFAULT_HOUR),
-                new HourPickerDelegate(RemindersStore.NEW, DEFAULT_MINUTE),
+                picker,
+                new TimePickerDelegate(RemindersStore.NEW, picker),
                 WatchUi.SLIDE_LEFT
             );
         } else if (id instanceof Lang.Number) {

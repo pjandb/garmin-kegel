@@ -3,7 +3,7 @@ using Toybox.WatchUi;
 
 //
 // Editor for a single reminder. Three rows: Time, Enabled, Delete.
-// Time tap opens HourPickerView then MinutePickerView; toggle flips
+// Time tap opens TimePickerView; toggle flips
 // enabled in place; delete removes the reminder and pops back to
 // RemindersView.
 //
@@ -79,9 +79,10 @@ class ReminderEditDelegate extends WatchUi.Menu2InputDelegate {
         }
         var r = list[index];
         if (id == :time) {
+            var picker = new TimePickerView(r["h"] as Lang.Number, r["m"] as Lang.Number);
             WatchUi.pushView(
-                new HourPickerView(r["h"] as Lang.Number),
-                new HourPickerDelegate(index, r["m"] as Lang.Number),
+                picker,
+                new TimePickerDelegate(index, picker),
                 WatchUi.SLIDE_LEFT
             );
         } else if (id == :toggle) {
