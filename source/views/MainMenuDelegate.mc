@@ -27,14 +27,6 @@ class MainMenuDelegate extends WatchUi.Menu2InputDelegate {
                 new RemindersDelegate(),
                 WatchUi.SLIDE_LEFT
             );
-        } else if (id == :vibration) {
-            // Low -> Medium -> High -> Low, with a sample squeeze cue at
-            // the new strength.
-            var level = Haptics.next(Haptics.level());
-            Haptics.setLevel(level);
-            item.setSubLabel(Format.vibeLevel(level));
-            WatchUi.requestUpdate();
-            Haptics.cue(Preset.PHASE_SQUEEZE, level);
         } else if (id == :about) {
             WatchUi.pushView(
                 new AboutView(),

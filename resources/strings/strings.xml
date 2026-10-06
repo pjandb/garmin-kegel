@@ -6,12 +6,6 @@
     <string id="MenuStart">Start workout</string>
     <string id="MenuHistory">History</string>
     <string id="MenuAbout">About</string>
-    <string id="MenuVibration">Vibration</string>
-
-    <!-- Vibration strength -->
-    <string id="LevelLow">Low</string>
-    <string id="LevelMedium">Medium</string>
-    <string id="LevelHigh">High</string>
 
     <!-- Presets -->
     <string id="PresetBeginner">Beginner</string>

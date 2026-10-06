@@ -2,7 +2,7 @@
 
 What is left after the sweep on branch `feat/todo-sweep` (2026-10-06), which worked through the earlier review findings.
 
-State of verification: the project compiles at strict type-check level with zero warnings on SDK 9.2.0 for `fr57042mm`, the 17 unit tests pass in the simulator, and the app starts in the simulator without error output. No screen has been driven by hand in the simulator, and nothing has run on a watch. Items marked **verify** are new or changed behavior that only a manual run can settle.
+State of verification: the project compiles at strict type-check level with zero warnings on SDK 9.2.0 for `fr57042mm`, the 16 unit tests pass in the simulator, and the app starts in the simulator without error output. No screen has been driven by hand in the simulator, and nothing has run on a watch. Items marked **verify** are new or changed behavior that only a manual run can settle.
 
 ## Needs a manual run
 
@@ -47,13 +47,13 @@ Back during a workout pushes a `WatchUi.Confirmation`. On "yes", `onResponse` ab
 ### 7. Cue timing on device
 The engine now derives phases from elapsed time, so late callbacks no longer lengthen a session. **verify** that the 1-second fast reps feel evenly spaced on the watch; a callback more than about 100 ms early or late shifts a single cue.
 
-### 8. Vibration strength levels
-`source/model/Haptics.mc`, `source/views/MainMenuDelegate.mc`
+### 8. Hold pulse during a squeeze
+`source/model/Haptics.mc`, `source/model/WorkoutEngine.mc`
 
-The main menu's Vibration row cycles Low / Medium / High and the level sets the duty cycle of every cue (40/30, 75/50, 100/70 for strong/relax pulses). **verify** on the watch:
-- That the three levels feel different. The duty cycle is a request to the motor; if the FR570 does not resolve it finely, widen or drop a level.
-- That Low is still noticeable, the relax cue (30) in particular. If it is not felt, raise the low values in `Haptics.duty()`.
-- That the row's sub-label redraws after each press and the sample cue plays.
+Each second of a squeeze after the first gets a 100 ms pulse at 40% (`Haptics.holdPulse()`), between the full-strength cues at the phase changes. Only the "which seconds" rule is unit-tested. **verify** on the watch:
+- That the pulse is felt, and that one per second reads as pulsing. If not, lengthen `HOLD_PULSE_MS` or play two per second.
+- That the phase-change cues (100%, relax 70%) stand out against it. The duty cycle is a request to the motor; the FR570 may not resolve it finely.
+- That a hold pulse does not cut off or blur the cue before or after it. A new `Attention.vibrate` call presumably replaces one still playing; the squeeze cue (250 ms) ends well before the first pulse.
 
 ## Device support
 
