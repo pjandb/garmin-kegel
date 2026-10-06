@@ -2,7 +2,8 @@
 
 Vibration-only Kegel (pelvic floor) trainer for Garmin watches. Connect IQ `watch-app` written in Monkey C, ~1.8k lines including tests, no barrels. One permission: `Background`, for reminders.
 
-- Target device: `fr57042mm` only. `fr57047mm` is the 47 mm id in the SDK docs, but its device profile is not installed on this machine, so the compiler rejects it ("Invalid device id"). Do not re-add it until the profile is installed and the app has been run on it.
+- Target devices: the 50 round AMOLED watches in `manifest.xml` (360 to 466 px, API 3.2 to 6.0). `fr57042mm` is the device the app was designed on and the one to check first. A product needs its device profile installed (SDK Manager), or the compiler rejects it ("Invalid device id"). Round MIP and rectangular watches are not supported; do not add them without the layout and colour work noted in `TODO.md`.
+- Launcher icon: each watch wants one size (`launcherIcon` in its profile's `compiler.json`), and any other gets rescaled with a compiler warning. `resources/` holds the 54 px icon; `monkey.jungle` adds `resources-launcher/<size>` to the resource path of every device that wants another size. `tools/launcher_icon.py` draws them. A new product needs a line there unless it wants 54 px.
 - `minApiLevel` 3.2.0, English only.
 - Known bugs, gaps and unverified device behavior are tracked in `TODO.md`. Check it before starting work, and remove items as they are fixed.
 - User setup, sideloading and preset tables live in `README.md`.
@@ -24,7 +25,7 @@ monkeydo bin/garmin-kegel-test.prg fr57042mm -t
 
 `monkeyc` lives in `~/Library/Application Support/Garmin/ConnectIQ/Sdks/<sdk>/bin` (the current SDK path is in `~/Library/Application Support/Garmin/ConnectIQ/current-sdk.cfg`) and needs a Java runtime on `PATH` or via `JAVA_HOME`. Any RSA key in PKCS#8 DER form will sign a local build.
 
-`monkey.jungle` sets `project.typecheck = 3` (strict), so no `-l` flag is needed. On SDK 9.2.0 the project builds at strict with **zero warnings**, and the test build too. That is the bar: no errors, no new warnings. Every function, parameter and member is annotated.
+`monkey.jungle` sets `project.typecheck = 3` (strict), so no `-l` flag is needed. On SDK 9.2.0 the project builds at strict with **zero warnings** for every product in the manifest, and the test build too. That is the bar: no errors, no new warnings. Build the devices one after another: parallel `monkeyc` runs in the same project directory overwrite each other's generated files and fail with random "Undefined symbol" errors. Every function, parameter and member is annotated.
 
 `.github/workflows/build.yml` compiles with `--unit-test` and runs the tests through `matco/action-connectiq-tester`. It was written without being run; check the first Actions run.
 
@@ -60,7 +61,7 @@ MainMenu ─ Start ────── PresetSelect ─ Workout ─(switchTo)─ 
          └ About
 ```
 
-Every list screen is a `WatchUi.Menu2` subclass paired with a `Menu2InputDelegate`. Custom-drawn screens (Workout, WorkoutComplete, About, TimePicker) extend `WatchUi.View` and size everything from `dc.getWidth()` / `dc.getHeight()`; there are no XML layouts. Some screens keep the delegate in the same file as the view (About, WorkoutComplete, ReminderEdit, TimePicker); others use a separate `*Delegate.mc`. Confirmation delegates live in the file of the delegate that pushes them.
+Every list screen is a `WatchUi.Menu2` subclass paired with a `Menu2InputDelegate`. Custom-drawn screens (Workout, WorkoutComplete, About, TimePicker) extend `WatchUi.View` and size everything from `dc.getWidth()` / `dc.getHeight()` and the font metrics; there are no XML layouts. Pixel constants in `WorkoutView` are for a 390 px screen and go through `scaled()`. Some screens keep the delegate in the same file as the view (About, WorkoutComplete, ReminderEdit, TimePicker); others use a separate `*Delegate.mc`. Confirmation delegates live in the file of the delegate that pushes them.
 
 ### Workout
 
@@ -106,6 +107,7 @@ Each of these cost at least one fix PR (see `git log`).
 - **`ConfirmationDelegate.onResponse`:** the prompt pops itself. One extra `WatchUi.popView` inside `onResponse` is meant to pop the view under it (the stop-workout flow relies on this; unverified on device).
 - **Menu item ids** are symbols for fixed rows (`:start`, `:add`, `:empty`, `:clear`), integers for indexed rows, and the `PresetDef` object itself in PresetSelect.
 - **Guard optional APIs** with `has`, as in `Attention has :vibrate`.
+- **The start button is not always select.** On `venu`, `d2air` and `d2airx10` the device profile maps no behavior to it, so `onSelect` only comes from a tap. The custom-drawn screens that act on select also handle `onKey` with `KEY_ENTER` and forward it to `onSelect`.
 
 ## Conventions
 

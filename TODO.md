@@ -57,12 +57,26 @@ Each second of a squeeze after the first gets a 100 ms pulse at 40% (`Haptics.ho
 
 ## Device support
 
-- **Forerunner 570 47 mm.** The SDK docs list `fr57047mm` as a device id, so the id is right. The compiler reports it as "Invalid device id" only because that device profile is not installed here (`Devices/` holds just `fr57042mm`). Install the 47 mm profile in the SDK Manager, add the product to `manifest.xml`, and run the app in the simulator at 454 x 454.
-- **Launcher icon** has not been seen in the watch's app list, in the simulator or on a device. Check that it reads at 54 x 54 on the AMOLED and that the launcher does not crop or mask the disc.
+The manifest lists 50 round AMOLED watches (360, 390, 416, 454 and 466 px). State of verification for the 49 added on branch `feat/more-devices`: each compiles at strict with zero warnings; the unit tests pass in the simulator on `fr265s`, `fr265`, `fr965`, `fenix9pro51mm`, `venu3`, `venu`, `d2air` and `instinct3amoled45mm`; the app starts without error output on `fenix9pro51mm`, `fr57047mm`, `fr265s`, `epix2`, `venu2s`, `venu`, `d2air` and `instinctcrossoveramoled`. No screen has been looked at on any of them, and none has run on a watch. **verify**, one device per screen size at least:
+
+- **Workout screen.** The phase label must clear the countdown. Where the profile gives font metrics the countdown font is 32 to 36 % of the screen width (32 % on the FR570) and the label has room. 23 profiles (epix Gen 2, MARQ Gen 2, Venu 1 / 2, vívoactive 5, Approach, Descent, D2 Air / Mach 1, Instinct 3) use bitmap fonts with no metrics in the profile; look at one of each.
+- **Start button without a select behavior** (`venu`, `d2air`, `d2airx10`): `onKey` forwards `KEY_ENTER` to `onSelect` in the time picker, the workout and the completion screen. Check that the button confirms / pauses there, and that on a watch where the button does map to select (the FR570) one press still acts once, not twice.
+- **Time picker's start-button hint.** The green arc sits at 30 degrees on every watch. The profiles put the button at 27 to 33 degrees on most, but at about 21 on `fr57047mm`, `fr970` and the Instinct 3 AMOLED watches and 24 on `fr965`, where the arc will sit toward the upper end of the button. The Instinct 3 AMOLED watches have no touch screen, so the picker is buttons only there.
+- **Time picker's title glow** uses the FR570's menu title colour. Other watches draw their own menus differently; check it does not look out of place.
+- **Touch-first watches** (Venu, vívoactive, D2 Air, Approach S50): any tap during a workout pauses it. Check this does not happen by accident against a sleeve.
+- **Launcher icon** has not been seen in any watch's app list, in the simulator or on a device. Check that it reads on the AMOLED and that the launcher does not crop or mask the disc. The sizes other than 54 px are redrawn by `tools/launcher_icon.py`, not scaled.
+- **Vibration strength** differs by motor. Whether the 40 % hold pulse stays distinguishable from the full-strength cues (item 8) has to be felt on each watch family.
+
+Not supported yet:
+
+- **Round MIP watches** (fēnix 6 / 7, fēnix 8 / 9 Solar, Forerunner 245 / 255 / 955, Enduro; 208 to 280 px, 64 colours). The ring glow and the time picker's title glow are RGB gradients and will band; the small screens need a font and spacing check. The Solar profiles of the fēnix 8 and 9 are installed.
+- **Rectangular watches** (Venu Sq 2, Venu X1) need layout work: the time picker's bezel hint assumes a round screen.
+- **Venu Mercedes-Benz Collection** (`venud`): same hardware as the first Venu; its profile is not installed.
+- Watches without a vibration motor (Edge, handhelds) are left out on purpose.
 
 ## Project health
 
-- **CI is unproven.** `.github/workflows/build.yml` uses `matco/action-connectiq-tester` with `fr57042mm`. It has not run yet; confirm the image ships that device on the first push.
+- **CI is unproven.** `.github/workflows/build.yml` uses `matco/action-connectiq-tester` with `fr57042mm`. It has not run yet; confirm the image ships that device on the first push. It builds for that one device only, so a break on another product (a missing launcher icon line, for instance) is not caught there.
 - **No LICENSE file.** Deliberately skipped for now.
 - **Remote branches.** Merged local branches were pruned; their 19 counterparts on `origin` are still there. Local and remote `fix/picker-values-index` is not merged into `main` (one commit, `765f6f0`) and was left alone.
 - **Engine tests cover the state machine only.** `start()` / `pause()` / the timer and vibration calls are not under test.

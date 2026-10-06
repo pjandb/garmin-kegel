@@ -21,6 +21,15 @@ class WorkoutDelegate extends WatchUi.BehaviorDelegate {
         return true;
     }
 
+    // The start button on watches that give it no select behaviour of
+    // its own (the first Venu, D2 Air, D2 Air X10).
+    function onKey(keyEvent as WatchUi.KeyEvent) as Lang.Boolean {
+        if (keyEvent.getKey() == WatchUi.KEY_ENTER) {
+            return onSelect();
+        }
+        return false;
+    }
+
     function onBack() as Lang.Boolean {
         WatchUi.pushView(
             new WatchUi.Confirmation(WatchUi.loadResource(Rez.Strings.WorkoutStopPrompt) as Lang.String),
