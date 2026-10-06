@@ -7,6 +7,7 @@ Vibration-only Kegel (pelvic floor) trainer for Garmin watches. Connect IQ `watc
 - `minApiLevel` 3.2.0, English only.
 - Known bugs, gaps and unverified device behavior are tracked in `TODO.md`. Check it before starting work, and remove items as they are fixed.
 - User setup, sideloading and preset tables live in `README.md`.
+- The app is not in the Connect IQ Store yet. The release hand-over is the "Store release" section of `TODO.md`; the rules are under "Release" below.
 
 ## Build and verify
 
@@ -27,7 +28,7 @@ monkeydo bin/garmin-kegel-test.prg fr57042mm -t
 
 `monkey.jungle` sets `project.typecheck = 3` (strict), so no `-l` flag is needed. On SDK 9.2.0 the project builds at strict with **zero warnings** for every product in the manifest, and the test build too. That is the bar: no errors, no new warnings. Build the devices one after another: parallel `monkeyc` runs in the same project directory overwrite each other's generated files and fail with random "Undefined symbol" errors. Every function, parameter and member is annotated.
 
-`.github/workflows/build.yml` compiles with `--unit-test` and runs the tests through `matco/action-connectiq-tester`. It was written without being run; check the first Actions run.
+`.github/workflows/build.yml` compiles with `--unit-test` and runs the tests through `matco/action-connectiq-tester`. It runs on every PR and on pushes to `main`, for `fr57042mm` only, so a break on another product is not caught there.
 
 If `monkeyc` or Java is not available on the machine, you cannot compile. Say so plainly rather than claiming a change builds, and re-read the edit against the type-checker rules below.
 
@@ -92,7 +93,19 @@ Reminder writes are atomic per user action: `TimePickerView` holds the hour and 
 - `RemindersStore.save()` calls `ReminderScheduler.schedule()`, which registers one `Background` temporal event for the soonest enabled reminder (Connect IQ allows only one). `getInitialView` re-registers on every launch.
 - When the event fires, `ReminderService.onTemporalEvent` calls `Background.requestApplicationWake` (the system's "open app?" prompt) and registers the next reminder. A background process cannot vibrate or draw, so the prompt is the whole reminder.
 - `KegelApp`, `ReminderService`, `RemindersStore` and `ReminderScheduler` are `(:background)`. Anything they call must be too; the strict checker enforces it. The prompt string has `scope="background"` in `strings.xml`.
-- A reminder has been seen firing at its set time on the FR570 42 mm (2026-10-06). Not seen: the next reminder firing without the app being opened in between, and anything on another watch or in the simulator. Only `nextFireTime()` is unit-tested. Do not describe reminders as verified beyond that.
+- On the FR570 42 mm (2026-10-06) a reminder fires at its set time, and the next one fires without the app being opened in between. Not seen: anything on another watch or in the simulator. Only `nextFireTime()` is unit-tested. Do not describe reminders as verified beyond that.
+
+## Release
+
+Distribution is the Connect IQ Store. What is still to do for the first release is in `TODO.md` ("Store release"); the listing text and screenshots live in `store/`.
+
+- **Never change the application `id` in `manifest.xml`.** The store identifies the app by it and the watch keys `Application.Storage` to it; a new id is a new app with empty history and reminders.
+- **One developer key for the life of the app** (`~/.garmin/developer_key` on the owner's machine). Updates must be signed with the key of the first upload. Never commit it, copy it or generate a replacement.
+- **The store package is an `.iq`**, built with `monkeyc -e` (no `-d`) or "Monkey C: Export Project". It contains a build for every product in the manifest, so the store offers the app to all of them: adding a product is a claim that the app works there. A sideload `.prg` is for one device and cannot be uploaded.
+- **The version number is not in the repo.** It is entered in the upload form; tag the released commit with it (`v1.0.0`).
+- **No medical claims** in the listing or in app strings. The app is an exercise timer.
+- **Uploading and submitting are the owner's actions.** They need the owner's Garmin login and are public. Prepare the package and the text, then hand over or ask; do not submit on your own.
+- Keep `store/listing.md` in step with the app: device list, presets and durations, reminder limit, permissions.
 
 ## Monkey C rules learned the hard way
 

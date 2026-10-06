@@ -1,0 +1,56 @@
+# Connect IQ Store listing
+
+Text for the store upload form. Screenshots go next to this file in `store/screenshots/`.
+
+Draft, not yet read by the owner. The release steps are in `TODO.md` ("Store release").
+
+## Title
+
+Kegel
+
+## Category
+
+Health & Fitness
+
+## Description
+
+Kegel is a discreet pelvic floor exercise timer for your wrist. Pick a workout, lower your arm, and let the vibration tell you when to squeeze and when to relax. No sound, no need to look at the screen.
+
+HOW IT WORKS
+Every phase has its own vibration, so you can follow a whole session by feel:
+- Squeeze: one short pulse, then a soft pulse each second while you hold
+- Relax: two short pulses
+- Break between sets: one long pulse
+- Finished: three pulses
+
+If you do look, the screen shows the current phase, a large countdown and a ring that fills as the session progresses.
+
+FOUR WORKOUTS
+Each one combines slow holds for endurance with quick squeezes for strength.
+- Beginner: 3 s holds, about 2 minutes
+- Intermediate: 6 s holds, two sets, about 5 minutes
+- Advanced: 10 s holds, two sets, about 8 minutes
+- Intense: 10 s holds with a short break, about 3 minutes
+
+ALSO INCLUDED
+- Pause and resume with the start button; back asks before stopping
+- History of your completed sessions and a running total
+- Up to 10 daily reminders. When one is due, the watch asks whether to open the app
+
+PRIVATE BY DESIGN
+Everything stays on the watch. No account, no phone app, no internet connection, and nothing is written to Garmin Connect.
+
+GOOD TO KNOW
+- Vibration must be enabled in the watch's system settings.
+- Developed and tested on the Forerunner 570. Also offered for other round AMOLED Garmin watches (Forerunner, fēnix, epix, Venu, vívoactive, Instinct 3 AMOLED); see the compatible devices list. [Wording depends on the device decision in TODO.md, "Store release".]
+- English only.
+
+This app is an exercise timer, not a medical device, and it does not give medical advice. If you have pain or a pelvic health condition, talk to a doctor or pelvic floor physiotherapist before starting.
+
+## What's new (version 1.0.0)
+
+First release.
+
+## Permissions, as the store will show them
+
+- Run in the background: used only to show the reminder prompt at the times you set.
