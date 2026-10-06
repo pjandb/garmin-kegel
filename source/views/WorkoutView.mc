@@ -1,6 +1,7 @@
 using Toybox.WatchUi;
 using Toybox.Graphics;
 using Toybox.Lang;
+using Toybox.Math;
 
 //
 // Active workout view.
@@ -9,7 +10,8 @@ using Toybox.Lang;
 // without looking at the screen — vibration is the primary cue. When the
 // screen is on, it shows: large countdown number (center), phase label
 // (top, or PAUSED), and an outer progress ring tracking elapsed time over
-// the preset's total time.
+// the preset's total time. The filled part of the ring is in the phase
+// colour and glows inward, the glow wrapping around its ends.
 //
 // Lifecycle:
 //   onShow  -> engine.start(), which begins or resumes, unless the user
@@ -19,6 +21,12 @@ using Toybox.Lang;
 // carries on from the same second.
 //
 class WorkoutView extends WatchUi.View {
+
+    // Progress ring: its stroke width, and the glow under the filled part,
+    // which reaches GLOW_STEPS * GLOW_STEP_WIDTH pixels toward the centre.
+    static const RING_WIDTH = 6;
+    static const GLOW_STEPS = 5;
+    static const GLOW_STEP_WIDTH = 4;
 
     var engine as WorkoutEngine;
     hidden var saved as Lang.Boolean;
@@ -119,23 +127,60 @@ class WorkoutView extends WatchUi.View {
         var radius = (cx < cy ? cx : cy) - 4;
 
         // Background ring (dim grey)
-        dc.setPenWidth(6);
+        dc.setPenWidth(RING_WIDTH);
         dc.setColor(Graphics.COLOR_DK_GRAY, Graphics.COLOR_TRANSPARENT);
         dc.drawCircle(cx, cy, radius);
 
         // Filled progress arc — start at 12 o'clock (90 deg), go clockwise.
-        // The end angle is kept in 0..359; a zero sweep draws nothing and a
-        // full one is a circle, since drawArc with equal angles is ambiguous.
         var sweep = (360.0 * engine.progressFraction()).toNumber();
         if (sweep <= 0) {
             return;
         }
+
+        // Glow: the same arc in wider, dimmer strokes under the real one,
+        // widest and dimmest first, so the colour fades toward the centre.
+        // It wraps around both ends; the ring itself starts square at the
+        // top and is rounded only at its moving end.
+        for (var i = GLOW_STEPS; i >= 1; i--) {
+            dc.setColor(dim(color, GLOW_STEPS + 1 - i, (GLOW_STEPS + 1) * 2), Graphics.COLOR_TRANSPARENT);
+            drawSweep(dc, cx, cy, radius, sweep, RING_WIDTH + i * GLOW_STEP_WIDTH * 2, true);
+        }
+
         dc.setColor(color, Graphics.COLOR_TRANSPARENT);
+        drawSweep(dc, cx, cy, radius, sweep, RING_WIDTH, false);
+    }
+
+    // An arc of the given stroke width whose moving end is rounded by a
+    // disc of the stroke's width; roundStart does the same for the fixed
+    // end at 12 o'clock. The end angle is kept in 0..359; a full sweep is
+    // a circle, since drawArc with equal angles is ambiguous.
+    hidden function drawSweep(dc as Graphics.Dc, cx as Lang.Number, cy as Lang.Number, radius as Lang.Number,
+            sweep as Lang.Number, width as Lang.Number, roundStart as Lang.Boolean) as Void {
+        dc.setPenWidth(width);
         if (sweep >= 360) {
             dc.drawCircle(cx, cy, radius);
             return;
         }
         dc.drawArc(cx, cy, radius, Graphics.ARC_CLOCKWISE, 90, (90 - sweep + 360) % 360);
+
+        var end = Math.toRadians(90 - sweep);
+        if (roundStart) {
+            dc.fillCircle(cx, cy - radius, width / 2);
+        }
+        dc.fillCircle(
+            cx + (radius * Math.cos(end)).toNumber(),
+            cy - (radius * Math.sin(end)).toNumber(),
+            width / 2
+        );
+    }
+
+    // color at num/den of its brightness.
+    hidden function dim(color as Graphics.ColorType, num as Lang.Number, den as Lang.Number) as Lang.Number {
+        var c = color as Lang.Number;
+        var r = ((c >> 16) & 0xFF) * num / den;
+        var g = ((c >> 8) & 0xFF) * num / den;
+        var b = (c & 0xFF) * num / den;
+        return (r << 16) | (g << 8) | b;
     }
 
     hidden function colorForPhase(type as Lang.Number) as Graphics.ColorType {
