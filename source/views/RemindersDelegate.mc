@@ -3,8 +3,8 @@ using Toybox.WatchUi;
 
 class RemindersDelegate extends WatchUi.Menu2InputDelegate {
 
-    // A new reminder's picker opens at 09:00.
-    const DEFAULT_HOUR = 9;
+    // A new reminder's picker opens at 12:00.
+    const DEFAULT_HOUR = 12;
     const DEFAULT_MINUTE = 0;
 
     function initialize() {
