@@ -76,6 +76,24 @@ module WorkoutEngineTest {
         return true;
     }
 
+    // Hold pulses fall on the seconds inside a squeeze, once per second, and
+    // not in the other phases. The entry second is cued instead (advanceTo
+    // does not ask for a pulse when it has entered a phase).
+    (:test)
+    function holdPulseOnlyInsideSqueeze(logger as Test.Logger) as Lang.Boolean {
+        var engine = new WorkoutEngine(tiny(), null);
+        engine.advanceTo(1);
+        Test.assert(!engine.holdPulseDue(0));   // ready
+        engine.advanceTo(3);
+        engine.advanceTo(4);
+        Test.assert(engine.holdPulseDue(3));    // second second of the squeeze
+        Test.assert(!engine.holdPulseDue(4));   // same second again
+        engine.advanceTo(5);
+        engine.advanceTo(6);
+        Test.assert(!engine.holdPulseDue(5));   // relax
+        return true;
+    }
+
     (:test)
     function emptyPresetFinishesAtOnce(logger as Test.Logger) as Lang.Boolean {
         var engine = new WorkoutEngine(

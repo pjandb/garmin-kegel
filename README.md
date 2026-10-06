@@ -9,7 +9,6 @@ A discreet, vibration-only Kegel (pelvic floor) exercise app for Garmin watches,
 - 4 presets (Beginner / Intermediate / Advanced / Intense) following the standard PFMT structure (slow endurance + fast power contractions, rest ≥ hold)
 - Vibration-only cues with distinct patterns per phase — no tones, screen can sleep mid-session
 - Live workout view: large countdown, color-coded phase label, outer progress ring showing elapsed time
-- Vibration strength setting (Low / Medium / High) in the main menu
 - Pause / resume with the select button; Back asks before stopping
 - In-app history of completed sessions (capped at the 50 most recent), with a "Clear history" row
 - The completion screen shows how many workouts you have done in total (clearing the history resets the count)
@@ -29,6 +28,7 @@ Durations include the 3-second silent countdown at the start. The last hold of a
 ## Vibration patterns
 
 - **Squeeze start** — single short pulse
+- **While squeezing** — a very short, soft pulse every second until the squeeze ends (40% strength)
 - **Relax start** — double short pulse
 - **Set break / transition** — single long pulse
 - **Workout complete** — triple pulse
@@ -37,13 +37,13 @@ Durations include the 3-second silent countdown at the start. The last hold of a
 
 ### Strength
 
-The **Vibration** row in the main menu shows the current strength. Selecting it steps Low → Medium → High → Low and plays a sample squeeze cue at the new strength. Medium is the default. The setting changes how hard the motor is driven, not the patterns:
+Strength is fixed; there is no setting in the app. The cues that mark a phase change drive the motor hard, and the pulse during a squeeze stays well below them:
 
-| Level | Squeeze / break / complete | Relax |
-|---|---|---|
-| Low | 40% | 30% |
-| Medium | 75% | 50% |
-| High | 100% | 70% |
+| Cue | Motor strength |
+|---|---|
+| Squeeze start / break / complete | 100% |
+| Relax start | 70% |
+| While squeezing | 40% |
 
 The watch's own vibration setting still applies: if vibration is turned off in the system settings, the app stays silent.
 
@@ -107,7 +107,7 @@ The Connect IQ Simulator launches and loads the app. Vibration is shown as on-sc
 
 ### Run the unit tests
 
-`source/tests/` holds `(:test)` functions for the presets, the workout engine, the reminder scheduler, the vibration levels and the time picker. Use the Test Explorer in VS Code, or from the command line with the simulator running:
+`source/tests/` holds `(:test)` functions for the presets, the workout engine, the reminder scheduler, the vibration strengths and the time picker. Use the Test Explorer in VS Code, or from the command line with the simulator running:
 
 ```bash
 monkeyc -f monkey.jungle -d fr57042mm -o bin/garmin-kegel-test.prg -y <path/to/developer_key.der> -w --unit-test
@@ -141,7 +141,7 @@ source/
   model/
     Preset.mc             # PHASE_* enum, presets, phase builder
     WorkoutEngine.mc      # state machine, wall-clock timing, fires the cues
-    Haptics.mc            # vibration patterns and strength setting
+    Haptics.mc            # vibration patterns and strengths
     HistoryStore.mc       # Application.Storage wrapper
     RemindersStore.mc     # Application.Storage wrapper
     ReminderScheduler.mc  # registers the next reminder's background event

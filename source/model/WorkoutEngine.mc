@@ -19,8 +19,12 @@ using Toybox.Timer;
 // start() begins the workout, or resumes it after pause(). Resuming repeats
 // the cue of the phase being resumed into.
 //
-// The cue patterns live in Haptics.mc. The strength level is read from
-// storage once, when the engine is created.
+// While a squeeze is held, every further whole second of it gets a short
+// low-strength hold pulse, so the squeeze is felt as a soft beat between the
+// stronger cues that mark its start and end. A 1-second squeeze has no
+// second to pulse on and gets its start cue only.
+//
+// The cue patterns and their fixed strengths live in Haptics.mc.
 //
 class WorkoutEngine {
 
@@ -35,7 +39,6 @@ class WorkoutEngine {
 
     hidden var listener as (Method() as Void)?; // called on every state change
     hidden var totalSec as Lang.Number;
-    hidden var vibeLevel as Lang.Number;    // Haptics.LEVEL_*
     hidden var phaseEndSec as Lang.Number;  // elapsedSec at which the current phase ends
     hidden var bankedMs as Lang.Number;     // active time before the last resume
     hidden var resumedAt as Lang.Number;    // System.getTimer() at the last resume
@@ -48,7 +51,6 @@ class WorkoutEngine {
         preset = presetDef;
         listener = changeListener;
         totalSec = presetDef.totalDuration();
-        vibeLevel = Haptics.level();
         phaseIndex = 0;
         phaseEndSec = presetDef.phases.size() > 0 ? presetDef.phases[0].duration : 0;
         secondsLeft = phaseEndSec;
@@ -70,7 +72,7 @@ class WorkoutEngine {
         resumedAt = System.getTimer();
         var phase = currentPhase();
         if (phase != null) {
-            Haptics.cue(phase.type, vibeLevel);
+            Haptics.cue(phase.type);
         }
         advanceTo(elapsedSec);
         scheduleTick();
@@ -127,6 +129,7 @@ class WorkoutEngine {
         var phases = preset.phases;
         var count = phases.size();
         var entered = false;
+        var previousSec = elapsedSec;
         elapsedSec = sec;
         while (phaseIndex < count && sec >= phaseEndSec) {
             phaseIndex += 1;
@@ -140,15 +143,26 @@ class WorkoutEngine {
             elapsedSec = totalSec;
             pause();
             finished = true;
-            Haptics.cue(Preset.PHASE_DONE, vibeLevel);
+            Haptics.cue(Preset.PHASE_DONE);
             notifyChange();
             return;
         }
         secondsLeft = phaseEndSec - sec;
         if (entered) {
-            Haptics.cue(phases[phaseIndex].type, vibeLevel);
+            Haptics.cue(phases[phaseIndex].type);
+        } else if (holdPulseDue(previousSec)) {
+            Haptics.holdPulse();
         }
         notifyChange();
+    }
+
+    // Whether moving from `previousSec` to the current second, without
+    // entering a new phase, calls for a hold pulse: only on a new second
+    // inside a squeeze. A repeated second (an early callback, or the
+    // advanceTo() in start(), which has just played the phase cue) gets none.
+    function holdPulseDue(previousSec as Lang.Number) as Lang.Boolean {
+        var phase = currentPhase();
+        return phase != null && phase.type == Preset.PHASE_SQUEEZE && elapsedSec != previousSec;
     }
 
     hidden function activeMs() as Lang.Number {
