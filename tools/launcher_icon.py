@@ -1,121 +1,100 @@
 #!/usr/bin/env python3
-"""Draws the launcher icon at each size the supported watches ask for.
+"""Makes the launcher icon at each size the supported watches ask for.
 
-A dark teal disc, a green-to-blue ring echoing the workout progress ring,
-and a white dot with vibration arcs either side. Dimensions are in units
-of a 54 px icon, the size the icon was first drawn at.
+The icon is a purple figure sitting on a stool, on a transparent background
+like the watch's own activity icons. Its source is art/launcher_icon.png, a
+large transparent PNG cropped to the figure.
 
     python3 tools/launcher_icon.py
 
-writes resources-launcher/<size>/drawables/launcher_icon.png for every
-size in SIZES. monkey.jungle points each device at the folder matching the
+writes resources/drawables/launcher_icon.png (54 px) and
+resources-launcher/<size>/drawables/launcher_icon.png for every size in
+SIZES. monkey.jungle points each device at the folder matching the
 launcherIcon size in its device profile (compiler.json); a mismatch makes
-the compiler rescale the icon and warn. resources/drawables holds the
-54 px icon for the devices that are not listed there.
+the compiler rescale the icon and warn. resources/drawables holds the 54 px
+icon for the devices that are not listed there.
 
-Standard library only.
+    python3 tools/launcher_icon.py --from drawing.jpg
+
+first remakes art/launcher_icon.png from a drawing in one colour on white:
+the white becomes transparent, edges keep their anti-aliasing, and the
+result is cropped to the figure. Then it writes the sizes as above.
+
+Needs Pillow (pip install pillow).
 """
-import math
+import argparse
 import os
-import struct
-import zlib
+
+from PIL import Image
 
 SIZES = [38, 56, 60, 61, 65, 70]
-SAMPLES = 6  # supersampling per axis
+DEFAULT_SIZE = 54
+FILL = 0.96   # figure height as a fraction of the icon
+MASTER = 1024  # size of art/launcher_icon.png
 
-EDGE = (0x08, 0x1F, 0x21)
-CENTRE = (0x1C, 0x62, 0x66)
-RING_TOP = (0x00, 0xDD, 0x77)
-RING_BOTTOM = (0x00, 0xAA, 0xFF)
-WHITE = (0xFF, 0xFF, 0xFF)
-
-RING_RADIUS = 21.5
-RING_WIDTH = 3.6
-DOT_RADIUS = 4.0
-ARC_WIDTH = 2.4
-# radius, half-angle either side of horizontal in degrees, opacity
-ARCS = [(9.0, 45.0, 1.0), (14.0, 36.0, 0.6)]
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
+ART = os.path.join(ROOT, 'art', 'launcher_icon.png')
 
 
-def mix(a, b, t):
-    return tuple(a[i] + (b[i] - a[i]) * t for i in range(3))
+def cut_out(path):
+    """A one-colour drawing on white, as a transparent square RGBA image."""
+    im = Image.open(path).convert('RGB')
+    # The ink: median of the clearly coloured pixels, by green, the channel
+    # that differs most between the purple and white.
+    pixels = [p for p in im.resize((256, 256)).getdata() if p[1] < 90]
+    if not pixels:
+        raise SystemExit('no coloured pixels found in ' + path)
+    pixels.sort(key=lambda p: p[1])
+    ink = pixels[len(pixels) // 2]
+    span = 255 - ink[1]
+    # Each pixel is a mix of ink and white; its alpha is the ink's share.
+    # Near-0 and near-1 shares are JPEG noise and snap to the end.
+    alpha = im.getchannel('G').point(
+        lambda v: max(0, min(255, round((255 - v) * 255 / span))))
+    alpha = alpha.point(lambda a: 0 if a < 12 else (255 if a > 243 else a))
+    out = Image.new('RGBA', im.size, ink + (0,))
+    out.putalpha(alpha)
+    out = out.crop(alpha.getbbox())
+    w, h = out.size
+    side = max(w, h)
+    square = Image.new('RGBA', (side, side), ink + (0,))
+    square.paste(out, ((side - w) // 2, (side - h) // 2))
+    return square.resize((MASTER, MASTER), Image.LANCZOS)
 
 
-def sample(x, y):
-    """Colour and alpha at a point, in 54 px units from the centre."""
-    r = math.hypot(x, y)
-    if r > 27.0:
-        return (0, 0, 0), 0.0
-    u = r / 27.0
-    colour = mix(CENTRE, EDGE, 0.53 * u + 0.47 * u * u)
-    if abs(r - RING_RADIUS) <= RING_WIDTH / 2:
-        t = (y + RING_RADIUS) / (2 * RING_RADIUS)
-        colour = mix(RING_TOP, RING_BOTTOM, min(1.0, max(0.0, t)))
-    if r <= DOT_RADIUS:
-        colour = WHITE
-    for radius, half_angle, opacity in ARCS:
-        if abs(r - radius) <= ARC_WIDTH / 2:
-            angle = math.degrees(math.atan2(abs(y), abs(x)))
-            if angle <= half_angle:
-                colour = mix(colour, WHITE, opacity)
-    return colour, 1.0
-
-
-def render(size):
-    scale = 54.0 / size
-    rows = []
-    for py in range(size):
-        row = bytearray()
-        for px in range(size):
-            acc = [0.0, 0.0, 0.0]
-            alpha = 0.0
-            for sy in range(SAMPLES):
-                for sx in range(SAMPLES):
-                    x = (px + (sx + 0.5) / SAMPLES - size / 2) * scale
-                    y = (py + (sy + 0.5) / SAMPLES - size / 2) * scale
-                    colour, a = sample(x, y)
-                    alpha += a
-                    for i in range(3):
-                        acc[i] += colour[i] * a
-            n = SAMPLES * SAMPLES
-            if alpha > 0:
-                row += bytes(int(round(c / alpha)) for c in acc)
-            else:
-                row += bytes(EDGE)
-            row.append(int(round(255 * alpha / n)))
-        rows.append(bytes(row))
-    return rows
-
-
-def chunk(kind, body):
-    return struct.pack('>I', len(body)) + kind + body + struct.pack('>I', zlib.crc32(kind + body))
-
-
-def write_png(path, size, rows):
-    raw = b''.join(b'\x00' + row for row in rows)
-    with open(path, 'wb') as f:
-        f.write(b'\x89PNG\r\n\x1a\n')
-        f.write(chunk(b'IHDR', struct.pack('>IIBBBBB', size, size, 8, 6, 0, 0, 0)))
-        f.write(chunk(b'IDAT', zlib.compress(raw, 9)))
-        f.write(chunk(b'IEND', b''))
-
-
-DRAWABLES_XML = """<?xml version="1.0" encoding="UTF-8"?>
-<drawables>
-    <bitmap id="LauncherIcon" filename="launcher_icon.png"/>
-</drawables>
-"""
+def render(art, size):
+    """The icon at size x size, the figure centred at FILL of the height."""
+    fig = art.crop(art.getchannel('A').getbbox())
+    w, h = fig.size
+    fh = max(1, round(size * FILL))
+    fw = max(1, round(w * fh / h))
+    fig = fig.resize((fw, fh), Image.LANCZOS)
+    # Transparent pixels carry the ink colour, so nothing darker bleeds
+    # into the edges if the icon is scaled again.
+    ink = art.getpixel(max(((x, y) for x in range(0, art.width, 16) for y in range(0, art.height, 16)),
+                           key=lambda xy: art.getpixel(xy)[3]))[:3]
+    icon = Image.new('RGBA', (size, size), ink + (0,))
+    icon.paste(fig, ((size - fw) // 2, (size - fh) // 2))
+    return icon
 
 
 def main():
-    root = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'resources-launcher')
-    for size in SIZES:
-        folder = os.path.join(root, str(size), 'drawables')
+    parser = argparse.ArgumentParser(description=__doc__.split('\n')[0])
+    parser.add_argument('--from', dest='source',
+                        help='remake art/launcher_icon.png from this drawing on white')
+    args = parser.parse_args()
+    if args.source:
+        os.makedirs(os.path.dirname(ART), exist_ok=True)
+        cut_out(args.source).save(ART, optimize=True)
+        print('wrote', os.path.relpath(ART, ROOT))
+    art = Image.open(ART).convert('RGBA')
+    targets = [(DEFAULT_SIZE, os.path.join(ROOT, 'resources', 'drawables'))]
+    targets += [(s, os.path.join(ROOT, 'resources-launcher', str(s), 'drawables')) for s in SIZES]
+    for size, folder in targets:
         os.makedirs(folder, exist_ok=True)
-        write_png(os.path.join(folder, 'launcher_icon.png'), size, render(size))
-        with open(os.path.join(folder, 'drawables.xml'), 'w') as f:
-            f.write(DRAWABLES_XML)
-        print('wrote', size)
+        path = os.path.join(folder, 'launcher_icon.png')
+        render(art, size).save(path, optimize=True)
+        print('wrote', os.path.relpath(path, ROOT))
 
 
 if __name__ == '__main__':
