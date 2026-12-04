@@ -50,6 +50,7 @@ This app is an exercise timer, not a medical device, and it does not give medica
 
 ## What's new (version 1.1.0)
 
+- New app icon.
 - New Settings menu with "Save activity": completed workouts can be saved to your Garmin activity history. Off by default.
 - The app now asks for permission to record activities. It is used only when "Save activity" is on.
 - Because it can record activities, the watch now lists Kegel with your activities (start button) instead of with the apps. As during other activities, the watch may lock the touchscreen while Kegel is open; all screens work with the buttons, or turn on touch for activities in the watch's system settings.
