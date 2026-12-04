@@ -43,6 +43,12 @@ A hide/show cycle no longer restarts the workout: `onHide` pauses, `onShow` resu
 - The About and completion screens and the progress ring look good on the FR570 42 mm. Other screen sizes are under "Device support".
 - 12-hour watches show times as "9:05 PM". **verify** the reminder and history rows fit.
 
+### 4a. Save activity
+`source/model/ActivityLog.mc`, `source/views/SettingsView.mc`
+
+A "Save activity" toggle in Settings (off by default) records each completed workout as a Garmin activity, sport `SPORT_GENERIC`. On the FR570 42 mm (2026-12-04, sideloaded build of `feat/save-activity` with the new icon) the owner ran the checks (saved activity, where it is filed, what it records, Garmin Connect, stopping early saves nothing) and reported "everything works as expected". Also seen there: with the `Fit` permission the app sits at the bottom of the activity list (start button), not in the app list, without having to be added from the hidden activities; and the watch locks the touchscreen while the app runs, as it does for activities, so only the buttons work. The owner accepted both. **verify** once the update is in the store:
+- Updating from 1.0.0 asks for the new `Fit` permission, history and reminders survive, and the setting is off afterwards.
+
 ### 5. Cue timing on device
 The engine now derives phases from elapsed time, so late callbacks no longer lengthen a session. **verify** that the 1-second fast reps feel evenly spaced on the watch; a callback more than about 100 ms early or late shifts a single cue.
 

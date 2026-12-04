@@ -36,9 +36,10 @@ ALSO INCLUDED
 - Pause and resume with the start button; back asks before stopping
 - History of your completed sessions and a running total
 - Up to 10 daily reminders. When one is due, the watch asks whether to open the app
+- Optional: save completed workouts to your Garmin activity history (Settings, off by default)
 
 PRIVATE BY DESIGN
-Everything stays on the watch. No account, no phone app, no internet connection, and nothing is written to Garmin Connect.
+Everything stays on the watch. No account, no phone app, no internet connection. Nothing is written to Garmin Connect unless you turn on "Save activity" in the app's settings; then each completed workout is saved as an activity on the watch and syncs to Garmin Connect like any other, with the heart rate and calories the watch records during it.
 
 GOOD TO KNOW
 - Vibration must be enabled in the watch's system settings.
@@ -47,6 +48,12 @@ GOOD TO KNOW
 
 This app is an exercise timer, not a medical device, and it does not give medical advice. If you have pain or a pelvic health condition, talk to a doctor or pelvic floor physiotherapist before starting.
 
+## What's new (version 1.1.0)
+
+- New Settings menu with "Save activity": completed workouts can be saved to your Garmin activity history. Off by default.
+- The app now asks for permission to record activities. It is used only when "Save activity" is on.
+- Because it can record activities, the watch now lists Kegel with your activities (start button) instead of with the apps. As during other activities, the watch may lock the touchscreen while Kegel is open; all screens work with the buttons, or turn on touch for activities in the watch's system settings.
+
 ## What's new (version 1.0.0)
 
 First release.
@@ -54,11 +61,12 @@ First release.
 ## Permissions, as the store will show them
 
 - Run in the background: used only to show the reminder prompt at the times you set.
+- Record activities (FIT): used only when "Save activity" is on, to save completed workouts to the activity history. [Check the exact wording the store shows for the `Fit` permission.]
 
 ## Other answers the upload form asks for
 
 - Category: Health & Fitness.
-- Data: everything stays in `Application.Storage` on the watch. No network, no phone app, no Garmin Connect activity. If a privacy policy is asked for, that is its whole content.
+- Data: everything stays in `Application.Storage` on the watch. No network, no phone app. With "Save activity" on (off by default), each completed workout is saved as a watch activity, which the watch syncs to Garmin Connect with the heart rate and calories it recorded. If a privacy policy is asked for, that is its whole content.
 - Languages: English only.
 - Price: free; there is no payment code.
 - Artwork, at the sizes the form gave on 2026-10-07, drawn by `tools/store_art.py`: `cover.png` (500 x 500, required, limit 300 KB), `hero.png` (1440 x 720, optional, limit 2048 KB), `device-icon-128.png` (128 x 128, optional, full colour). The form also wants the device icon in reduced-colour variants "as labeled"; those labels were not recorded and the variants are not drawn.

@@ -2,7 +2,7 @@ using Toybox.Lang;
 using Toybox.WatchUi;
 
 //
-// Top-level menu: Start workout / History / Reminders / About.
+// Top-level menu: Start workout / History / Reminders / Settings / About.
 // Built on Menu2 so it adapts automatically to the device's native
 // menu styling (touch + buttons on FR570).
 //
@@ -13,6 +13,7 @@ class MainMenuView extends WatchUi.Menu2 {
         addRow(Rez.Strings.MenuStart, :start);
         addRow(Rez.Strings.MenuHistory, :history);
         addRow(Rez.Strings.MenuReminders, :reminders);
+        addRow(Rez.Strings.MenuSettings, :settings);
         addRow(Rez.Strings.MenuAbout, :about);
     }
 
