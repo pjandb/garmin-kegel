@@ -14,7 +14,7 @@ On 2026-10-06 a release build of branch `feat/more-devices` (commit `600bd7b`) w
 - two reminders in a row both fired, with the first prompt declined and the app not opened in between;
 - pause and resume with the start button, and "no" at the stop prompt, continue the workout;
 - the screens look good. The owner was asked about the time picker's layout and input, the About and completion text fit, and the progress ring;
-- the launcher icon reads well in the app list and is not cropped.
+- the launcher icon reads well in the app list and is not cropped (the earlier teal icon, since replaced).
 
 The overall report was "all looks and feels good". The items below were not named, so they stay open. Items marked **verify** are behavior that only a manual run can settle.
 
@@ -43,6 +43,12 @@ A hide/show cycle no longer restarts the workout: `onHide` pauses, `onShow` resu
 - The About and completion screens and the progress ring look good on the FR570 42 mm. Other screen sizes are under "Device support".
 - 12-hour watches show times as "9:05 PM". **verify** the reminder and history rows fit.
 
+### 4a. Save activity
+`source/model/ActivityLog.mc`, `source/views/SettingsView.mc`
+
+A "Save activity" toggle in Settings (off by default) records each completed workout as a Garmin activity, sport `SPORT_GENERIC`. On the FR570 42 mm (2026-12-04, sideloaded build of `feat/save-activity` with the new icon) the owner ran the checks (saved activity, where it is filed, what it records, Garmin Connect, stopping early saves nothing) and reported "everything works as expected". Also seen there: with the `Fit` permission the app sits at the bottom of the activity list (start button), not in the app list, without having to be added from the hidden activities; and the watch locks the touchscreen while the app runs, as it does for activities, so only the buttons work. The owner accepted both. **verify** once the update is in the store:
+- Updating from 1.0.0 asks for the new `Fit` permission, history and reminders survive, and the setting is off afterwards.
+
 ### 5. Cue timing on device
 The engine now derives phases from elapsed time, so late callbacks no longer lengthen a session. **verify** that the 1-second fast reps feel evenly spaced on the watch; a callback more than about 100 ms early or late shifts a single cue.
 
@@ -55,7 +61,7 @@ The manifest lists 50 round AMOLED watches (360, 390, 416, 454 and 466 px). Stat
 - **Time picker's start-button hint.** The green arc sits at 30 degrees on every watch. The profiles put the button at 27 to 33 degrees on most, but at about 21 on `fr57047mm`, `fr970` and the Instinct 3 AMOLED watches and 24 on `fr965`, where the arc will sit toward the upper end of the button. The Instinct 3 AMOLED watches have no touch screen, so the picker is buttons only there.
 - **Time picker's title glow** uses the FR570's menu title colour. Other watches draw their own menus differently; check it does not look out of place.
 - **Touch-first watches** (Venu, vívoactive, D2 Air, Approach S50): any tap during a workout pauses it. Check this does not happen by accident against a sleeve.
-- **Launcher icon.** The 54 px original reads well and is not cropped on the FR570 42 mm. The other six sizes, redrawn by `tools/launcher_icon.py`, have not been seen in any watch's app list.
+- **Launcher icon.** The purple figure on a stool (branch `feat/new-icon`) has only been looked at as rendered PNGs on black. **verify** on the FR570 42 mm that the 54 px icon reads well in the list and is not cropped; the other six sizes have not been seen on any watch.
 - **Vibration strength** differs by motor. The 40 % hold pulse is felt and distinct from the full-strength cues on the FR570 42 mm; on every other watch family it has to be felt. If it is lost, lengthen `HOLD_PULSE_MS` or play two per second.
 - **Long sessions.** The app stays in the foreground through the 8-minute Advanced preset on the FR570 42 mm. Other watches may return to the watch face after a period without input. If one does, an `ActivityRecording` session is the usual way to keep an app alive; it needs another permission and makes sessions show up in Garmin Connect.
 

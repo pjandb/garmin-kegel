@@ -15,6 +15,7 @@ A discreet, vibration-only Kegel (pelvic floor) exercise app for Garmin watches,
 - In-app history of completed sessions (capped at the 50 most recent), with a "Clear history" row
 - The completion screen shows how many workouts you have done in total (clearing the history resets the count)
 - Up to 10 daily reminders. When one is due and the app is closed, the watch shows its "open app?" prompt
+- Optional "Save activity" setting (off by default): each completed workout is also saved as a Garmin activity, see below
 
 ## Preset details
 
@@ -48,6 +49,14 @@ Strength is fixed; there is no setting in the app. The cues that mark a phase ch
 | While squeezing | 40% |
 
 The watch's own vibration setting still applies: if vibration is turned off in the system settings, the app stays silent.
+
+## Save activity
+
+Settings → **Save activity** (off by default). When on, every completed workout is also recorded as an activity named "Kegel", sport type Generic. It appears in the watch's activity history and syncs to Garmin Connect. A workout stopped early is not saved, and pauses are left out of the activity's time.
+
+The app itself measures nothing but time. During any activity the watch records its wrist heart rate and calorie estimate, so those end up in the activity too; the SDK offers no way to leave them out.
+
+Because the app holds the `Fit` permission (whether the setting is on or not), the watch lists it with the activities, under the start button, not in the app list. Like during any activity, the watch may lock the touchscreen while the app is open; every screen works with the buttons, or touch can be turned on for activities in the watch's system settings.
 
 ---
 
@@ -130,15 +139,16 @@ monkeydo bin/garmin-kegel-test.prg fr57042mm -t
 ## Project structure
 
 ```
-manifest.xml              # Connect IQ app manifest (50 round AMOLED watches, Background permission)
+manifest.xml              # Connect IQ app manifest (50 round AMOLED watches, Background and Fit permissions)
 monkey.jungle             # Build config (strict type checking, launcher icon size per device)
 resources/
   strings/strings.xml
   drawables/
     drawables.xml
-    launcher_icon.png     # 54x54: ring, dot and vibration arcs on a teal disc
+    launcher_icon.png     # 54x54: purple figure sitting on a stool, transparent background
 resources-launcher/<size>/  # the same icon at 38, 56, 60, 61, 65 and 70 px
-tools/launcher_icon.py    # draws the icons in resources-launcher/
+art/launcher_icon.png     # 1024 px source of the launcher icon
+tools/launcher_icon.py    # makes every icon size from art/ (needs Pillow)
 source/
   KegelApp.mc             # Application.AppBase entry
   ReminderService.mc      # background service: shows the reminder prompt
@@ -149,6 +159,8 @@ source/
     HistoryStore.mc       # Application.Storage wrapper
     RemindersStore.mc     # Application.Storage wrapper
     ReminderScheduler.mc  # registers the next reminder's background event
+    SettingsStore.mc      # Application.Storage wrapper for settings
+    ActivityLog.mc        # records a workout as a Garmin activity
   views/
     MainMenuView/Delegate     # top-level Menu2
     PresetSelectView/Delegate # preset picker
@@ -158,6 +170,7 @@ source/
     RemindersView/Delegate    # reminders list
     ReminderEditView          # time / enabled / delete for one reminder
     TimePickerView            # time entry (24-hour, 5-minute steps), styled after the watch's alarm time screen
+    SettingsView              # settings (Save activity toggle)
     AboutView                 # static info screen
     Format.mc                 # shared time / duration formatting
   tests/                      # (:test) unit tests
@@ -167,7 +180,7 @@ source/
 
 1. In the SDK Manager, install the device profile.
 2. Add a `<iq:product id="..."/>` entry to `manifest.xml`.
-3. Look up `launcherIcon` in the profile's `compiler.json` (`~/Library/Application Support/Garmin/ConnectIQ/Devices/<id>/`). If it is not 54 px, add a `<id>.resourcePath` line for that size to `monkey.jungle`; for a size that does not exist yet, add it to `SIZES` in `tools/launcher_icon.py` and run the script.
+3. Look up `launcherIcon` in the profile's `compiler.json` (`~/Library/Application Support/Garmin/ConnectIQ/Devices/<id>/`). If it is not 54 px, add a `<id>.resourcePath` line for that size to `monkey.jungle`; for a size that does not exist yet, add it to `SIZES` in `tools/launcher_icon.py` and run the script (`pip install pillow` first).
 4. Build & test in the simulator with that device.
 
 The drawing code sizes everything from `dc.getWidth()/getHeight()` and the system fonts, so round AMOLED screens need no per-device layout. Still to do: round MIP screens (64 colours, down to 208 px; the ring and title glows are RGB gradients) and rectangular screens, which need layout work.
@@ -176,4 +189,3 @@ The drawing code sizes everything from `dc.getWidth()/getHeight()` and the syste
 
 - Custom workout builder (configure hold / rest / reps on watch)
 - Localization beyond English
-- Optional FIT activity recording so sessions show up in Garmin Connect

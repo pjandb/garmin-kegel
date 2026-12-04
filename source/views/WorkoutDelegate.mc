@@ -33,7 +33,7 @@ class WorkoutDelegate extends WatchUi.BehaviorDelegate {
     function onBack() as Lang.Boolean {
         WatchUi.pushView(
             new WatchUi.Confirmation(WatchUi.loadResource(Rez.Strings.WorkoutStopPrompt) as Lang.String),
-            new StopWorkoutDelegate(view.engine),
+            new StopWorkoutDelegate(view),
             WatchUi.SLIDE_IMMEDIATE
         );
         return true;
@@ -42,18 +42,19 @@ class WorkoutDelegate extends WatchUi.BehaviorDelegate {
 
 class StopWorkoutDelegate extends WatchUi.ConfirmationDelegate {
 
-    hidden var engine as WorkoutEngine;
+    hidden var view as WorkoutView;
 
-    function initialize(eng as WorkoutEngine) {
+    function initialize(workoutView as WorkoutView) {
         ConfirmationDelegate.initialize();
-        engine = eng;
+        view = workoutView;
     }
 
     function onResponse(response as WatchUi.Confirm) as Lang.Boolean {
         if (response == WatchUi.CONFIRM_YES) {
             // Abandon first: the workout view may be shown for an instant
-            // as the prompt closes, and must not resume and buzz.
-            engine.abandon();
+            // as the prompt closes, and must not resume and buzz. This also
+            // discards the activity recording, if there is one.
+            view.abandon();
             // The prompt pops itself; this pops the workout view under it.
             WatchUi.popView(WatchUi.SLIDE_RIGHT);
         }

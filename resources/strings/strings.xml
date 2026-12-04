@@ -47,6 +47,11 @@
     <string id="LabelAm">AM</string>
     <string id="LabelPm">PM</string>
 
+    <!-- Settings -->
+    <string id="MenuSettings">Settings</string>
+    <string id="SettingSaveActivity">Save activity</string>
+    <string id="SettingSaveActivitySub">To Garmin history</string>
+
     <!-- About -->
     <string id="AboutTagline1">Discreet pelvic floor</string>
     <string id="AboutTagline2">training</string>
