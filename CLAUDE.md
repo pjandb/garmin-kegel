@@ -7,7 +7,7 @@ Vibration-only Kegel (pelvic floor) trainer for Garmin watches. Connect IQ `watc
 - `minApiLevel` 3.2.0, English only.
 - Known bugs, gaps and unverified device behavior are tracked in `TODO.md`. Check it before starting work, and remove items as they are fixed.
 - User setup, sideloading and preset tables live in `README.md`.
-- The app is not in the Connect IQ Store yet. The release hand-over is the "Store release" section of `TODO.md`; the rules are under "Release" below.
+- Version 1.0.0 is in the Connect IQ Store, built from `b365f6f` (tag `v1.0.0`). How to ship an update is under "Release" below.
 
 ## Build and verify
 
@@ -97,7 +97,7 @@ Reminder writes are atomic per user action: `TimePickerView` holds the hour and 
 
 ## Release
 
-Distribution is the Connect IQ Store. What is still to do for the first release is in `TODO.md` ("Store release"); the listing text and screenshots live in `store/`.
+Distribution is the Connect IQ Store. The listing text, form answers, artwork and screenshots live in `store/`.
 
 - **Never change the application `id` in `manifest.xml`.** The store identifies the app by it and the watch keys `Application.Storage` to it; a new id is a new app with empty history and reminders.
 - **One developer key for the life of the app** (`~/.garmin/developer_key` on the owner's machine). Updates must be signed with the key of the first upload. Never commit it, copy it or generate a replacement.
@@ -106,6 +106,18 @@ Distribution is the Connect IQ Store. What is still to do for the first release 
 - **No medical claims** in the listing or in app strings. The app is an exercise timer.
 - **Uploading and submitting are the owner's actions.** They need the owner's Garmin login and are public. Prepare the package and the text, then hand over or ask; do not submit on your own.
 - Keep `store/listing.md` in step with the app: device list, presets and durations, reminder limit, permissions.
+
+### Shipping an update
+
+1. `main` holds everything for the release. Strict build with zero warnings for every product (one after another), unit tests green on `fr57042mm`.
+2. Bump nothing in the repo; pick the version (semver: new feature = minor) and add a "What's new (version x.y.z)" section to `store/listing.md`, above the older ones. Update the permissions there if the manifest changed.
+3. If a screen in the screenshots changed, retake it in the simulator (390 x 390, `fr57042mm`). An agent can only drive the simulator on this machine if Terminal is enabled under Accessibility and under Screen & System Audio Recording. To show a filled history, build a throwaway `.prg` outside the repo with a few lines in `KegelApp.getInitialView` that write entries to `history` and `total`, run it once, then run the normal build; never commit that code.
+4. If the icon changed, run `tools/store_art.py` for the store artwork.
+5. Export the package with the one developer key: `monkeyc -e -r -f monkey.jungle -o bin/garmin-kegel.iq -y ~/.garmin/developer_key -w` (or "Monkey C: Export Project"). It takes about 20 seconds and reports 65 devices for the 50 products.
+6. The owner uploads the `.iq` at https://apps.garmin.com/developer as a new version of the existing app, with the version number, the "What's new" text and any new artwork, and submits it; Garmin reviews it.
+7. Once it is live, tag the commit it was built from (`vx.y.z`) and push the tag.
+
+Before installing a store version on a watch that has a sideloaded build with the store id, delete the sideloaded `.prg` from `GARMIN/APPS/` first: on the FR570 42 mm two copies with the same id both vanish from the list.
 
 ## Monkey C rules learned the hard way
 

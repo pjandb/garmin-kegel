@@ -18,40 +18,6 @@ On 2026-10-06 a release build of branch `feat/more-devices` (commit `600bd7b`) w
 
 The overall report was "all looks and feels good". The items below were not named, so they stay open. Items marked **verify** are behavior that only a manual run can settle.
 
-## Store release
-
-The app is not in the Connect IQ Store yet. The owner considers the FR570 42 mm build ready. This section is the hand-over for the release; work through it top to bottom and delete what is done. The rules that outlast the release are in `CLAUDE.md` ("Release").
-
-State on 2026-10-06: `main` at `b365f6f` holds everything meant for the first release (50 devices, launcher icons, 12:00 reminder default, progress ring tip fix). `store/listing.md` has the listing text. Six screenshots are in `store/screenshots/`. Nothing has been uploaded.
-
-Decided by the owner on 2026-10-06: the first release offers all 50 watches in the manifest as they are, without the simulator pass under "Device support"; the version is 1.0.0; the owner fills in the upload form.
-
-Checked at `b365f6f` on SDK 9.2.0: every product builds at strict with zero warnings, the 16 unit tests pass on `fr57042mm` in the simulator, and the store package exports. If `main` moves before the upload, repeat both and export again.
-
-### Steps
-
-1. **Back up the developer key** (`~/.garmin/developer_key`, PKCS#8 DER, never in the repo). Every later update has to be signed with the same key. Only the owner can do this; remind them, and do not copy the key anywhere yourself.
-2. **Store package: exported** from `b365f6f` to `bin/garmin-kegel.iq` (gitignored, so it exists on the owner's machine only). To export again, in VS Code "Monkey C: Export Project", or:
-   ```bash
-   monkeyc -e -r -f monkey.jungle -o bin/garmin-kegel.iq -y ~/.garmin/developer_key -w
-   ```
-   No `-d`: the package holds one build per product, so every device profile in the manifest must be installed. `-e` is "create an application package" and `-r` strips debug information, per `monkeyc -h`. It takes about 20 seconds and reports 65 devices built for the 50 products; why the counts differ was not looked into.
-3. **Screenshots: done.** Six 390 x 390 simulator captures of the FR570 42 mm are in `store/screenshots/`, taken by the owner: preset list, squeeze, relax, completion, reminders, history. Upload them in file-name order. Retake the affected one if a screen changes before release. The squeeze and relax captures predate the progress ring tip fix (`23c722f`), which moves the tip by a pixel at most.
-   - If more are needed: an agent cannot drive the simulator on this machine unless Terminal is enabled under Accessibility and under Screen & System Audio Recording in System Settings. For a history worth showing, add a few lines to `KegelApp.getInitialView` that write a dozen entries to the `history` key and a matching `total`, build that to a throwaway `.prg` outside the repo, run it once in the simulator, then run the normal build. Storage is kept per app id, so the entries stay. Do not commit the seeding code.
-4. **Artwork: drawn** by `tools/store_art.py` into `store/`, at the sizes the upload form gave on 2026-10-07: `cover.png` (500 x 500, required, limit 300 KB), `hero.png` (1440 x 720, optional, limit 2048 KB) and `device-icon-128.png` (128 x 128, optional, full colour). The form also wants the device icon in reduced-colour variants "as labeled"; the labels were not recorded and those variants are not drawn.
-5. **Have the owner read `store/listing.md` once.** It matches the decisions above. It must stay free of medical claims: the app is an exercise timer.
-6. **Upload as a beta first** at https://apps.garmin.com/developer (visible to the owner only), install it from the store onto the FR570 and run one workout and one reminder. This is the first time the store-signed build runs on a watch.
-7. **Submit for publication.** Garmin reviews the app before it is public.
-8. **Afterwards:** tag the released commit (`v1.0.0`), add the store link to `README.md`, and replace this section with a short "how to ship an update" note in `CLAUDE.md` if anything here turned out differently.
-
-### Things the listing form will ask that the repo answers
-
-- Category: Health & Fitness (assumed in `store/listing.md`).
-- Permissions: `Background` only, used to show the reminder prompt.
-- Data: everything stays in `Application.Storage` on the watch. No network, no phone app, no Garmin Connect activity. If a privacy policy is asked for, that is its whole content.
-- Languages: English only.
-- Price: free; there is no payment code.
-
 ## Needs a manual run
 
 ### 1. Reminders: what is still open
