@@ -7,7 +7,7 @@ Vibration-only Kegel (pelvic floor) trainer for Garmin watches. Connect IQ `watc
 - `minApiLevel` 3.2.0, English only.
 - Known bugs, gaps and unverified device behavior are tracked in `TODO.md`. Check it before starting work, and remove items as they are fixed.
 - User setup, sideloading and preset tables live in `README.md`.
-- Version 1.0.0 is in the Connect IQ Store, built from `b365f6f` (tag `v1.0.0`). How to ship an update is under "Release" below.
+- Version 1.0.0 is in the Connect IQ Store (https://apps.garmin.com/apps/a04e4bfe-d961-4103-9db7-625867d39bd0), built from `b365f6f` (tag `v1.0.0`). How to ship an update is under "Release" below.
 
 ## Build and verify
 
