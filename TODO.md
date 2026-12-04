@@ -46,13 +46,8 @@ A hide/show cycle no longer restarts the workout: `onHide` pauses, `onShow` resu
 ### 4a. Save activity
 `source/model/ActivityLog.mc`, `source/views/SettingsView.mc`
 
-Added on branch `feat/save-activity`: a "Save activity" toggle in Settings (off by default) that records each workout as a Garmin activity, sport `SPORT_GENERIC`. Builds and runs in the simulator. Seen on the FR570 42 mm (2026-12-04, sideloaded): with the `Fit` permission the app is listed in the activity list (start button), no longer in the app list; the owner accepted that. Recording itself has not run on a watch yet. **verify** on the FR570 42 mm:
-- Updating from 1.0.0 asks for the new `Fit` permission, and the setting is off afterwards.
-- With the toggle on, a completed workout appears in the watch's activity history named "Kegel", and under "Other" in the owner's sense. If it lands elsewhere, change `ActivityLog.SPORT` / `SUB_SPORT`.
-- The activity's time matches the workout's active time when it was paused in between (select, and the stop prompt answered "no").
-- Stopping early ("yes" at the stop prompt) saves nothing, and the watch does not ask to save or discard on its own.
-- What else the watch records (heart rate, calories, anything more) and how it shows in Garmin Connect after a sync.
-- With the toggle off, nothing changes compared with 1.0.0.
+A "Save activity" toggle in Settings (off by default) records each completed workout as a Garmin activity, sport `SPORT_GENERIC`. On the FR570 42 mm (2026-12-04, sideloaded build of `feat/save-activity` with the new icon) the owner ran the checks (saved activity, where it is filed, what it records, Garmin Connect, stopping early saves nothing) and reported "everything works as expected". Also seen there: with the `Fit` permission the app sits at the bottom of the activity list (start button), not in the app list, without having to be added from the hidden activities; and the watch locks the touchscreen while the app runs, as it does for activities, so only the buttons work. The owner accepted both. **verify** once the update is in the store:
+- Updating from 1.0.0 asks for the new `Fit` permission, history and reminders survive, and the setting is off afterwards.
 
 ### 5. Cue timing on device
 The engine now derives phases from elapsed time, so late callbacks no longer lengthen a session. **verify** that the 1-second fast reps feel evenly spaced on the watch; a callback more than about 100 ms early or late shifts a single cue.

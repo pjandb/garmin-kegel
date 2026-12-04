@@ -48,11 +48,11 @@ GOOD TO KNOW
 
 This app is an exercise timer, not a medical device, and it does not give medical advice. If you have pain or a pelvic health condition, talk to a doctor or pelvic floor physiotherapist before starting.
 
-## What's new (version [next])
+## What's new (version 1.1.0)
 
 - New Settings menu with "Save activity": completed workouts can be saved to your Garmin activity history. Off by default.
 - The app now asks for permission to record activities. It is used only when "Save activity" is on.
-- Because it can record activities, the watch now lists Kegel with your activities (start button) instead of with the apps.
+- Because it can record activities, the watch now lists Kegel with your activities (start button) instead of with the apps. As during other activities, the watch may lock the touchscreen while Kegel is open; all screens work with the buttons, or turn on touch for activities in the watch's system settings.
 
 ## What's new (version 1.0.0)
 

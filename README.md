@@ -56,7 +56,7 @@ Settings → **Save activity** (off by default). When on, every completed workou
 
 The app itself measures nothing but time. During any activity the watch records its wrist heart rate and calorie estimate, so those end up in the activity too; the SDK offers no way to leave them out.
 
-Because the app holds the `Fit` permission (whether the setting is on or not), the watch lists it with the activities, under the start button, not in the app list.
+Because the app holds the `Fit` permission (whether the setting is on or not), the watch lists it with the activities, under the start button, not in the app list. Like during any activity, the watch may lock the touchscreen while the app is open; every screen works with the buttons, or touch can be turned on for activities in the watch's system settings.
 
 ---
 
