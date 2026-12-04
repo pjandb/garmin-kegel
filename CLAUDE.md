@@ -118,7 +118,7 @@ Distribution is the Connect IQ Store. The listing text, form answers, artwork an
 1. `main` holds everything for the release. Strict build with zero warnings for every product (one after another), unit tests green on `fr57042mm`.
 2. Bump nothing in the repo; pick the version (semver: new feature = minor) and add a "What's new (version x.y.z)" section to `store/listing.md`, above the older ones. Update the permissions there if the manifest changed.
 3. If a screen in the screenshots changed, retake it in the simulator (390 x 390, `fr57042mm`). An agent can only drive the simulator on this machine if Terminal is enabled under Accessibility and under Screen & System Audio Recording. To show a filled history, build a throwaway `.prg` outside the repo with a few lines in `KegelApp.getInitialView` that write entries to `history` and `total`, run it once, then run the normal build; never commit that code.
-4. If the icon changed, run `tools/launcher_icon.py` and then `tools/store_art.py` for the store artwork (both need Pillow).
+4. If the icon changed, run `tools/launcher_icon.py` and then `tools/store_art.py` for the cover and device icon (both need Pillow). `store/hero.png` is the owner's own artwork and is not generated.
 5. Export the package with the one developer key: `monkeyc -e -r -f monkey.jungle -o bin/garmin-kegel.iq -y ~/.garmin/developer_key -w` (or "Monkey C: Export Project"). It takes about 20 seconds and reports 65 devices for the 50 products.
 6. The owner uploads the `.iq` at https://apps.garmin.com/developer as a new version of the existing app, with the version number, the "What's new" text and any new artwork, and submits it; Garmin reviews it.
 7. Once it is live, tag the commit it was built from (`vx.y.z`) and push the tag.

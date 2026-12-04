@@ -6,14 +6,17 @@
 writes into store/:
 
     cover.png            500 x 500, the listing's cover image (limit 300 KB)
-    hero.png             1440 x 720, the optional mobile hero image (limit 2048 KB)
     device-icon-128.png  128 x 128, the optional icon for the store on the watch
 
-All three show the launcher icon, the figure on a stool from
-art/launcher_icon.png (see launcher_icon.py). The cover and the hero put
-it on the black of the watch's AMOLED screen, so the store shows it as the
-watch does. The device icon is the figure on a transparent background, in
-full colour: the form's reduced-colour variants are not drawn.
+Both show the launcher icon, the figure on a stool from
+art/launcher_icon.png (see launcher_icon.py). The cover puts it on the
+black of the watch's AMOLED screen, so the store shows it as the watch
+does. The device icon is the figure on a transparent background, in full
+colour: the form's reduced-colour variants are not drawn.
+
+store/hero.png (1440 x 720, the optional mobile hero image, limit 2048 KB)
+is the owner's own artwork, scaled to size by hand, and this script leaves
+it alone.
 
 Needs Pillow (pip install pillow).
 """
@@ -40,7 +43,6 @@ def main():
     art = Image.open(icon.ART).convert('RGBA')
     outputs = [
         ('cover.png', on_background(art, 500, 500, 400)),
-        ('hero.png', on_background(art, 1440, 720, 560)),
         ('device-icon-128.png', icon.render(art, 128)),
     ]
     for name, image in outputs:
