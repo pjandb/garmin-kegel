@@ -2,7 +2,7 @@
 
 Text for the store upload form. Screenshots go next to this file in `store/screenshots/`.
 
-Draft, not yet read by the owner. The release steps are in `TODO.md` ("Store release").
+Version 1.0.0 is live with this text. How to ship an update is in `CLAUDE.md` ("Release").
 
 ## Title
 
@@ -42,7 +42,7 @@ Everything stays on the watch. No account, no phone app, no internet connection,
 
 GOOD TO KNOW
 - Vibration must be enabled in the watch's system settings.
-- Developed and tested on the Forerunner 570. Also offered for other round AMOLED Garmin watches (Forerunner, fēnix, epix, Venu, vívoactive, Instinct 3 AMOLED); see the compatible devices list. [Wording depends on the device decision in TODO.md, "Store release".]
+- Developed and tested on the Forerunner 570. Also offered for other round AMOLED Garmin watches (Forerunner, fēnix, epix, Venu, vívoactive, Instinct 3 AMOLED); see the compatible devices list.
 - English only.
 
 This app is an exercise timer, not a medical device, and it does not give medical advice. If you have pain or a pelvic health condition, talk to a doctor or pelvic floor physiotherapist before starting.
@@ -54,3 +54,12 @@ First release.
 ## Permissions, as the store will show them
 
 - Run in the background: used only to show the reminder prompt at the times you set.
+
+## Other answers the upload form asks for
+
+- Category: Health & Fitness.
+- Data: everything stays in `Application.Storage` on the watch. No network, no phone app, no Garmin Connect activity. If a privacy policy is asked for, that is its whole content.
+- Languages: English only.
+- Price: free; there is no payment code.
+- Artwork, at the sizes the form gave on 2026-10-07, drawn by `tools/store_art.py`: `cover.png` (500 x 500, required, limit 300 KB), `hero.png` (1440 x 720, optional, limit 2048 KB), `device-icon-128.png` (128 x 128, optional, full colour). The form also wants the device icon in reduced-colour variants "as labeled"; those labels were not recorded and the variants are not drawn.
+- Screenshots: `store/screenshots/`, 390 x 390 simulator captures of the FR570 42 mm, uploaded in file-name order.

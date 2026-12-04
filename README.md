@@ -4,6 +4,8 @@ A discreet, vibration-only Kegel (pelvic floor) exercise app for Garmin watches,
 
 **Devices:** the 50 round AMOLED watches listed in `manifest.xml` (Forerunner 70 to 970, fēnix 8 / 9 / E, epix Gen 2, Venu, vívoactive 5 / 6, Instinct 3 AMOLED and their golf, dive, aviation and MARQ variants). Developed against the Forerunner 570 (42 mm); the others compile cleanly, and the unit tests pass on a sample of them in the simulator, but none has been looked at screen by screen, see `TODO.md`.
 
+**Install:** from the Connect IQ Store (search for "Kegel"), or sideload a build as described below.
+
 ## Features
 
 - 4 presets (Beginner / Intermediate / Advanced / Intense) following the standard PFMT structure (slow endurance + fast power contractions, rest ≥ hold)
