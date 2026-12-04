@@ -145,9 +145,10 @@ resources/
   strings/strings.xml
   drawables/
     drawables.xml
-    launcher_icon.png     # 54x54: ring, dot and vibration arcs on a teal disc
+    launcher_icon.png     # 54x54: purple figure sitting on a stool, transparent background
 resources-launcher/<size>/  # the same icon at 38, 56, 60, 61, 65 and 70 px
-tools/launcher_icon.py    # draws the icons in resources-launcher/
+art/launcher_icon.png     # 1024 px source of the launcher icon
+tools/launcher_icon.py    # makes every icon size from art/ (needs Pillow)
 source/
   KegelApp.mc             # Application.AppBase entry
   ReminderService.mc      # background service: shows the reminder prompt
@@ -179,7 +180,7 @@ source/
 
 1. In the SDK Manager, install the device profile.
 2. Add a `<iq:product id="..."/>` entry to `manifest.xml`.
-3. Look up `launcherIcon` in the profile's `compiler.json` (`~/Library/Application Support/Garmin/ConnectIQ/Devices/<id>/`). If it is not 54 px, add a `<id>.resourcePath` line for that size to `monkey.jungle`; for a size that does not exist yet, add it to `SIZES` in `tools/launcher_icon.py` and run the script.
+3. Look up `launcherIcon` in the profile's `compiler.json` (`~/Library/Application Support/Garmin/ConnectIQ/Devices/<id>/`). If it is not 54 px, add a `<id>.resourcePath` line for that size to `monkey.jungle`; for a size that does not exist yet, add it to `SIZES` in `tools/launcher_icon.py` and run the script (`pip install pillow` first).
 4. Build & test in the simulator with that device.
 
 The drawing code sizes everything from `dc.getWidth()/getHeight()` and the system fonts, so round AMOLED screens need no per-device layout. Still to do: round MIP screens (64 colours, down to 208 px; the ring and title glows are RGB gradients) and rectangular screens, which need layout work.

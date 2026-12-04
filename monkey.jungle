@@ -4,7 +4,7 @@ project.typecheck = 3
 # Launcher icon. Each watch asks for one size (launcherIcon in its device
 # profile) and the compiler rescales, with a warning, anything else.
 # resources/ holds the 54 px icon; every other size is listed here.
-# tools/launcher_icon.py draws them.
+# tools/launcher_icon.py makes them from art/launcher_icon.png.
 
 instinctcrossoveramoled.resourcePath = $(instinctcrossoveramoled.resourcePath);resources-launcher/38
 
