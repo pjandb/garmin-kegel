@@ -1,6 +1,6 @@
 # garmin-kegel
 
-Vibration-only Kegel (pelvic floor) trainer for Garmin watches. Connect IQ `watch-app` written in Monkey C, ~1.8k lines including tests, no barrels. One permission: `Background`, for reminders.
+Vibration-only Kegel (pelvic floor) trainer for Garmin watches. Connect IQ `watch-app` written in Monkey C, ~1.9k lines including tests, no barrels. Two permissions: `Background`, for reminders, and `Fit`, for the optional "Save activity" setting.
 
 - Target devices: the 50 round AMOLED watches in `manifest.xml` (360 to 466 px, API 3.2 to 6.0). `fr57042mm` is the device the app was designed on and the one to check first. A product needs its device profile installed (SDK Manager), or the compiler rejects it ("Invalid device id"). Round MIP and rectangular watches are not supported; do not add them without the layout and colour work noted in `TODO.md`.
 - Launcher icon: each watch wants one size (`launcherIcon` in its profile's `compiler.json`), and any other gets rescaled with a compiler warning. `resources/` holds the 54 px icon; `monkey.jungle` adds `resources-launcher/<size>` to the resource path of every device that wants another size. `tools/launcher_icon.py` draws them. A new product needs a line there unless it wants 54 px.
@@ -46,6 +46,8 @@ source/model/               no UI imports
   HistoryStore.mc           Application.Storage wrapper, key "history"
   RemindersStore.mc         Application.Storage wrapper, key "reminders"
   ReminderScheduler.mc      registers the next reminder as a Background temporal event
+  SettingsStore.mc          Application.Storage wrapper, key "saveActivity"
+  ActivityLog.mc            records a workout as a Garmin activity (ActivityRecording)
 source/views/               one View + Delegate per screen, plus Format.mc (shared text formatting)
 source/tests/               (:test) unit tests for Preset, WorkoutEngine, ReminderScheduler, Haptics, TimePicker
 resources/strings/          all user-facing strings (Rez.Strings.*)
@@ -59,10 +61,11 @@ MainMenu ─ Start ────── PresetSelect ─ Workout ─(switchTo)─ 
          ├ History ──── Confirmation (clear?)
          ├ Reminders ─┬ ReminderEdit ─ TimePicker
          │            └ (add) ──────── TimePicker
+         ├ Settings
          └ About
 ```
 
-Every list screen is a `WatchUi.Menu2` subclass paired with a `Menu2InputDelegate`. Custom-drawn screens (Workout, WorkoutComplete, About, TimePicker) extend `WatchUi.View` and size everything from `dc.getWidth()` / `dc.getHeight()` and the font metrics; there are no XML layouts. Pixel constants in `WorkoutView` are for a 390 px screen and go through `scaled()`. Some screens keep the delegate in the same file as the view (About, WorkoutComplete, ReminderEdit, TimePicker); others use a separate `*Delegate.mc`. Confirmation delegates live in the file of the delegate that pushes them.
+Every list screen is a `WatchUi.Menu2` subclass paired with a `Menu2InputDelegate`. Custom-drawn screens (Workout, WorkoutComplete, About, TimePicker) extend `WatchUi.View` and size everything from `dc.getWidth()` / `dc.getHeight()` and the font metrics; there are no XML layouts. Pixel constants in `WorkoutView` are for a 390 px screen and go through `scaled()`. Some screens keep the delegate in the same file as the view (About, WorkoutComplete, ReminderEdit, TimePicker, Settings); others use a separate `*Delegate.mc`. Confirmation delegates live in the file of the delegate that pushes them.
 
 ### Workout
 
@@ -75,6 +78,7 @@ Every list screen is a `WatchUi.Menu2` subclass paired with a `Menu2InputDelegat
 - `WorkoutView` owns the engine: `onShow` starts/resumes it (unless the user paused with select), `onHide` pauses it. So a hide/show cycle, including the stop prompt, continues from the same second.
 - `progressFraction()` is elapsed seconds over `totalDuration()`.
 - Only completed workouts are recorded, with the engine's active duration. The completion screen shows the preset name and `HistoryStore.total()`, not the duration. Back asks for confirmation, then abandons silently.
+- **Save activity.** With `SettingsStore.saveActivity()` on (off by default, a `ToggleMenuItem` in Settings), `WorkoutView` also drives an `ActivityLog`: it resumes and pauses with the engine (`run()` / `halt()`), saves on completion next to `HistoryStore.record`, and is discarded by `WorkoutView.abandon()`, which the stop prompt calls. Sport `SPORT_GENERIC`, because the owner wants the activity under the watch's "Other" and Generic is the likeliest type for it (not confirmed); the constant is `ActivityLog.SPORT`. The watch adds wrist heart rate and calories to every activity, and the SDK offers no way to leave that out, so do not offer a "time only" option. The `Fit` permission alone moves the app from the watch's app list into its activity list (seen on the FR570 42 mm, accepted by the owner); there is no way to request it only when the setting is on. Recording itself not yet run on a watch (`TODO.md`).
 
 ### Storage
 
@@ -82,6 +86,7 @@ Every list screen is a `WatchUi.Menu2` subclass paired with a `Menu2InputDelegat
 |---|---|---|
 | `history` | `[{ "ts" => epochSec, "name" => String, "dur" => seconds }]` | Newest first, capped at 50. `name` is the already-localized preset name, not an id. |
 | `total` | `Number` | Workouts completed since the history was last cleared. Not capped, unlike `history`. If missing, `HistoryStore.total()` falls back to the size of `history`. |
+| `saveActivity` | `Boolean` | Missing means off. |
 | `reminders` | `[{ "h" => 0..23, "m" => 0..59, "on" => Boolean }]` | Insertion order, max 10, times unique. Reminders are addressed by array index everywhere; `RemindersView` sorts by time for display only and keeps the store index as the item id. |
 
 `RemindersStore.all()` drops entries that do not match the shape above and writes the cleaned list back. This self-heals data corrupted by an earlier bug on real devices; keep it. `HistoryStore.all()` skips malformed entries the same way.
@@ -100,6 +105,7 @@ Reminder writes are atomic per user action: `TimePickerView` holds the hour and 
 Distribution is the Connect IQ Store. The listing text, form answers, artwork and screenshots live in `store/`.
 
 - **Never change the application `id` in `manifest.xml`.** The store identifies the app by it and the watch keys `Application.Storage` to it; a new id is a new app with empty history and reminders.
+- **Do not sideload a build with the store id onto a watch that has the store version.** On the FR570 42 mm both copies then vanish from the list. Build a throwaway copy outside the repo with another `id` and app name (e.g. "Kegel Dev") and sideload that; it gets its own empty storage.
 - **One developer key for the life of the app** (`~/.garmin/developer_key` on the owner's machine). Updates must be signed with the key of the first upload. Never commit it, copy it or generate a replacement.
 - **The store package is an `.iq`**, built with `monkeyc -e` (no `-d`) or "Monkey C: Export Project". It contains a build for every product in the manifest, so the store offers the app to all of them: adding a product is a claim that the app works there. A sideload `.prg` is for one device and cannot be uploaded.
 - **The version number is not in the repo.** It is entered in the upload form; tag the released commit with it (`v1.0.0`).

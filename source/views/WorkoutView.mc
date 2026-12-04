@@ -20,6 +20,10 @@ using Toybox.Math;
 // So anything that covers the view suspends the workout and uncovering it
 // carries on from the same second.
 //
+// With "Save activity" on in Settings, an ActivityLog records the workout
+// as a Garmin activity alongside the engine: it runs and pauses with it,
+// is saved on completion and discarded by abandon().
+//
 class WorkoutView extends WatchUi.View {
 
     // Progress ring: its stroke width, and the glow under the filled part,
@@ -33,22 +37,35 @@ class WorkoutView extends WatchUi.View {
     var engine as WorkoutEngine;
     hidden var saved as Lang.Boolean;
     hidden var userPaused as Lang.Boolean;
+    hidden var activity as ActivityLog?;
 
     function initialize(presetDef as Preset.PresetDef) {
         View.initialize();
         engine = new WorkoutEngine(presetDef, method(:onEngineChange));
         saved = false;
         userPaused = false;
+        activity = (SettingsStore.saveActivity() && ActivityLog.isSupported())
+            ? new ActivityLog(WatchUi.loadResource(Rez.Strings.AppName) as Lang.String)
+            : null;
     }
 
     function onShow() as Void {
         if (!userPaused) {
-            engine.start();
+            run();
         }
     }
 
     function onHide() as Void {
-        engine.pause();
+        halt();
+    }
+
+    // Ends the workout for good without recording it anywhere.
+    function abandon() as Void {
+        engine.abandon();
+        var a = activity;
+        if (a != null) {
+            a.discard();
+        }
     }
 
     function togglePause() as Void {
@@ -57,11 +74,29 @@ class WorkoutView extends WatchUi.View {
         }
         userPaused = !userPaused;
         if (userPaused) {
-            engine.pause();
+            halt();
         } else {
-            engine.start();
+            run();
         }
         WatchUi.requestUpdate();
+    }
+
+    // Starts or resumes the workout and its activity recording. The engine
+    // ignores this once the workout is over, and so does the ActivityLog.
+    hidden function run() as Void {
+        engine.start();
+        var a = activity;
+        if (a != null && !engine.isFinished()) {
+            a.resume();
+        }
+    }
+
+    hidden function halt() as Void {
+        engine.pause();
+        var a = activity;
+        if (a != null) {
+            a.pause();
+        }
     }
 
     // Engine listener — fired on every state change (phase transition + tick).
@@ -71,6 +106,10 @@ class WorkoutView extends WatchUi.View {
             if (!saved) {
                 saved = true;
                 HistoryStore.record(name, engine.elapsedSec);
+                var a = activity;
+                if (a != null) {
+                    a.finish();
+                }
             }
             WatchUi.switchToView(
                 new WorkoutCompleteView(name, HistoryStore.total()),

@@ -27,6 +27,12 @@ class MainMenuDelegate extends WatchUi.Menu2InputDelegate {
                 new RemindersDelegate(),
                 WatchUi.SLIDE_LEFT
             );
+        } else if (id == :settings) {
+            WatchUi.pushView(
+                new SettingsView(),
+                new SettingsDelegate(),
+                WatchUi.SLIDE_LEFT
+            );
         } else if (id == :about) {
             WatchUi.pushView(
                 new AboutView(),
