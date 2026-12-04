@@ -22,32 +22,27 @@ The overall report was "all looks and feels good". The items below were not name
 
 The app is not in the Connect IQ Store yet. The owner considers the FR570 42 mm build ready. This section is the hand-over for the release; work through it top to bottom and delete what is done. The rules that outlast the release are in `CLAUDE.md` ("Release").
 
-State on 2026-10-06: `main` holds everything meant for the first release (50 devices, launcher icons, 12:00 reminder default). `store/listing.md` has the listing text. Six screenshots are in `store/screenshots/`. No `.iq` has been exported, there is no cover image, nothing has been uploaded.
+State on 2026-10-06: `main` at `b365f6f` holds everything meant for the first release (50 devices, launcher icons, 12:00 reminder default, progress ring tip fix). `store/listing.md` has the listing text. Six screenshots are in `store/screenshots/`. Nothing has been uploaded.
 
-### Decisions the owner has to make first
+Decided by the owner on 2026-10-06: the first release offers all 50 watches in the manifest as they are, without the simulator pass under "Device support"; the version is 1.0.0; the owner fills in the upload form.
 
-Ask; do not assume.
-
-- **Which watches the first release offers.** The store offers the app to every product in `manifest.xml`, and the export builds all of them. That is 50 watches, of which one (FR570 42 mm) has run on hardware and four more were opened in the simulator ("Device support" below). The choices are to ship all 50 as they are, to ship them after the simulator pass listed under "Device support", or to cut the manifest for 1.0 to the watches that have been looked at and add the rest in an update. The listing text has to match the choice.
-- **Version number.** Nothing in the repo carries one; it is typed into the upload form. `store/listing.md` assumes 1.0.0.
-- **Who uploads.** The upload needs the owner's Garmin developer login. Either the owner fills in the form from `store/listing.md`, or drives it with an agent in the browser.
+Checked at `b365f6f` on SDK 9.2.0: every product builds at strict with zero warnings, the 16 unit tests pass on `fr57042mm` in the simulator, and the store package exports. If `main` moves before the upload, repeat both and export again.
 
 ### Steps
 
 1. **Back up the developer key** (`~/.garmin/developer_key`, PKCS#8 DER, never in the repo). Every later update has to be signed with the same key. Only the owner can do this; remind them, and do not copy the key anywhere yourself.
-2. **Final check of `main`:** strict build with zero warnings for every product (one after another, see `CLAUDE.md`), unit tests green on `fr57042mm`.
-3. **Export the store package.** In VS Code "Monkey C: Export Project", or:
+2. **Store package: exported** from `b365f6f` to `bin/garmin-kegel.iq` (gitignored, so it exists on the owner's machine only). To export again, in VS Code "Monkey C: Export Project", or:
    ```bash
    monkeyc -e -r -f monkey.jungle -o bin/garmin-kegel.iq -y ~/.garmin/developer_key -w
    ```
-   No `-d`: the package holds one build per product, so every device profile in the manifest must be installed. `-e` is "create an application package" and `-r` strips debug information, per `monkeyc -h`. This command has not been run yet, so expect to adjust it; it compiles 50 products and will take a while. `*.iq` is gitignored.
-4. **Screenshots: done.** Six 390 x 390 simulator captures of the FR570 42 mm are in `store/screenshots/`, taken by the owner: preset list, squeeze, relax, completion, reminders, history. Upload them in file-name order. Retake the affected one if a screen changes before release.
+   No `-d`: the package holds one build per product, so every device profile in the manifest must be installed. `-e` is "create an application package" and `-r` strips debug information, per `monkeyc -h`. It takes about 20 seconds and reports 65 devices built for the 50 products; why the counts differ was not looked into.
+3. **Screenshots: done.** Six 390 x 390 simulator captures of the FR570 42 mm are in `store/screenshots/`, taken by the owner: preset list, squeeze, relax, completion, reminders, history. Upload them in file-name order. Retake the affected one if a screen changes before release. The squeeze and relax captures predate the progress ring tip fix (`23c722f`), which moves the tip by a pixel at most.
    - If more are needed: an agent cannot drive the simulator on this machine unless Terminal is enabled under Accessibility and under Screen & System Audio Recording in System Settings. For a history worth showing, add a few lines to `KegelApp.getInitialView` that write a dozen entries to the `history` key and a matching `total`, build that to a throwaway `.prg` outside the repo, run it once in the simulator, then run the normal build. Storage is kept per app id, so the entries stay. Do not commit the seeding code.
-5. **Cover image and any other artwork the form asks for.** Not made. The required sizes were not looked up; read them off the upload form. `tools/launcher_icon.py` draws the icon at any size and is the place to start.
-6. **Bring `store/listing.md` in line** with the device decision and the version, and have the owner read the description once. It must stay free of medical claims: the app is an exercise timer.
-7. **Upload as a beta first** at https://apps.garmin.com/developer (visible to the owner only), install it from the store onto the FR570 and run one workout and one reminder. This is the first time the store-signed build runs on a watch.
-8. **Submit for publication.** Garmin reviews the app before it is public.
-9. **Afterwards:** tag the released commit (`v1.0.0`), add the store link to `README.md`, and replace this section with a short "how to ship an update" note in `CLAUDE.md` if anything here turned out differently.
+4. **Artwork: drawn** by `tools/store_art.py` into `store/`, at the sizes the upload form gave on 2026-10-07: `cover.png` (500 x 500, required, limit 300 KB), `hero.png` (1440 x 720, optional, limit 2048 KB) and `device-icon-128.png` (128 x 128, optional, full colour). The form also wants the device icon in reduced-colour variants "as labeled"; the labels were not recorded and those variants are not drawn.
+5. **Have the owner read `store/listing.md` once.** It matches the decisions above. It must stay free of medical claims: the app is an exercise timer.
+6. **Upload as a beta first** at https://apps.garmin.com/developer (visible to the owner only), install it from the store onto the FR570 and run one workout and one reminder. This is the first time the store-signed build runs on a watch.
+7. **Submit for publication.** Garmin reviews the app before it is public.
+8. **Afterwards:** tag the released commit (`v1.0.0`), add the store link to `README.md`, and replace this section with a short "how to ship an update" note in `CLAUDE.md` if anything here turned out differently.
 
 ### Things the listing form will ask that the repo answers
 

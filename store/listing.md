@@ -42,7 +42,7 @@ Everything stays on the watch. No account, no phone app, no internet connection,
 
 GOOD TO KNOW
 - Vibration must be enabled in the watch's system settings.
-- Developed and tested on the Forerunner 570. Also offered for other round AMOLED Garmin watches (Forerunner, fēnix, epix, Venu, vívoactive, Instinct 3 AMOLED); see the compatible devices list. [Wording depends on the device decision in TODO.md, "Store release".]
+- Developed and tested on the Forerunner 570. Also offered for other round AMOLED Garmin watches (Forerunner, fēnix, epix, Venu, vívoactive, Instinct 3 AMOLED); see the compatible devices list.
 - English only.
 
 This app is an exercise timer, not a medical device, and it does not give medical advice. If you have pain or a pelvic health condition, talk to a doctor or pelvic floor physiotherapist before starting.
