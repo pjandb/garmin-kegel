@@ -148,7 +148,9 @@ resources/
     launcher_icon.png     # 54x54: purple figure sitting on a stool, transparent background
 resources-launcher/<size>/  # the same icon at 38, 56, 60, 61, 65 and 70 px
 art/launcher_icon.png     # 1024 px source of the launcher icon
+art/store_hero.jpg        # source of the store artwork (hero, cover, device icon)
 tools/launcher_icon.py    # makes every icon size from art/ (needs Pillow)
+tools/store_art.py        # cuts the store artwork in store/ from art/store_hero.jpg (needs Pillow)
 source/
   KegelApp.mc             # Application.AppBase entry
   ReminderService.mc      # background service: shows the reminder prompt

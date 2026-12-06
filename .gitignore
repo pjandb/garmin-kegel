@@ -16,3 +16,4 @@ developer_key*
 !.vscode/settings.example.json
 .idea/
 *.swp
+__pycache__/
